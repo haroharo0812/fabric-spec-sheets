@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microsoft Fabric パラメータシート</title>
+<style>
+:root{--ink:#1b1f23;--sub:#5a6672;--line:#d8dee4;--bg:#f6f8fa;--accent:#0b5cab;--warn:#8a5a00;}
+*{box-sizing:border-box;}
+body{margin:0;font-family:"Segoe UI","Yu Gothic UI","Meiryo",sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;font-size:14px;}
+header{background:linear-gradient(135deg,#0b3d6b,#0b5cab);color:#fff;padding:32px 24px;}
+header h1{margin:0 0 6px;font-size:24px;}
+header p{margin:0;font-size:13px;opacity:.9;}
+main{max-width:1400px;margin:0 auto;padding:20px 20px 80px;}
+.toolbar{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:18px;position:sticky;top:0;z-index:10;}
+.toolbar input{width:340px;padding:7px 10px;border:1px solid var(--line);border-radius:5px;font-size:14px;}
+.toolbar .count{margin-left:14px;color:var(--sub);font-size:13px;}
+.toolbar .navlinks{margin-top:10px;font-size:12.5px;}
+.toolbar .navlinks a{display:inline-block;margin:2px 8px 2px 0;color:var(--accent);text-decoration:none;}
+.toolbar .navlinks a:hover{text-decoration:underline;}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:18px;}
+h2{margin:0 0 10px;font-size:18px;color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:6px;}
+table{border-collapse:collapse;width:100%;font-size:12.8px;}
+th,td{border:1px solid var(--line);padding:5px 8px;vertical-align:top;text-align:left;}
+th{background:#eef3f8;position:sticky;top:0;}
+tbody tr:nth-child(even){background:#fbfcfd;}
+td.no{width:46px;color:var(--sub);text-align:right;}
+td.item{width:20%;font-weight:600;}
+td.val{width:30%;}
+td.note{width:34%;color:#333;}
+td.src{width:9%;color:var(--sub);font-size:11.5px;}
+code{background:#eef1f4;padding:1px 4px;border-radius:3px;font-size:11.8px;font-family:Consolas,monospace;}
+.unconfirmed{color:#8a5a00;font-weight:600;}
+.lead{background:#eef6fb;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 6px 6px 0;margin:0 0 12px;font-size:13px;}
+footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
+</style>
+</head>
+<body>
+<header>
+<h1>Microsoft Fabric パラメータシート</h1>
+<p>18区分 ／ 調査基準日 2026年9月19日 ／ 出典番号は別冊「出典一覧表」に対応</p>
+</header>
+<main>
+
+<div class="toolbar">
+<input type="text" id="q" placeholder="キーワードで絞り込み（例：F64、スロットリング、上限、CU）" oninput="flt()">
+<span class="count" id="cnt"></span>
+<div class="navlinks">
+<a href="#A">A 容量SKU・ライセンス</a><a href="#B">B 容量制御</a><a href="#C">C CU消費レート</a><a href="#D">D OneLake</a>
+<a href="#E">E OneLakeセキュリティ</a><a href="#F">F Lakehouse/Delta</a><a href="#G">G Spark</a><a href="#H">H Data Warehouse</a>
+<a href="#I">I SQL database</a><a href="#J">J Mirroring</a><a href="#K">K Data Factory</a><a href="#L">L Real-Time Intelligence</a>
+<a href="#M">M Power BI/Direct Lake</a><a href="#N">N AI・Copilot</a><a href="#O">O ワークスペース・ドメイン</a>
+<a href="#P">P セキュリティ・ネットワーク</a><a href="#Q">Q CI/CD・API・監視</a><a href="#R">R リージョン・日付</a>
+</div>
+</div>
+
+<div class="lead">
+値の記載がない項目は「<span class="unconfirmed">未確認</span>」と明示しています。CU 消費レートは Microsoft が随時変更可能である旨が公式に明記されているため、見積りに使用する際は実施時点の公式ドキュメントで再確認してください。
+</div>
+
+<section id="A">
+<h2>A. 容量 SKU・ライセンス（48項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">A-1</td><td class="item">SKU 系統</td><td class="val">F SKU（Azure）／P SKU（Microsoft 365）</td><td class="note">F は秒課金・コミット不要、P は EA 保有顧客のみで月次コミット。EM SKU は Fabric 非対応</td><td class="src">1</td></tr>
+<tr><td class="no">A-2</td><td class="item">F2 の CU</td><td class="val">2 CU（Power BI v-core 0.25）</td><td class="note">30秒あたり 60 CU 秒</td><td class="src">1, 2</td></tr>
+<tr><td class="no">A-3</td><td class="item">F4 の CU</td><td class="val">4 CU（v-core 0.5）</td><td class="note">30秒あたり 120 CU 秒</td><td class="src">1, 2</td></tr>
+<tr><td class="no">A-4</td><td class="item">F8 の CU</td><td class="val">8 CU（EM1/A1 相当、v-core 1）</td><td class="note">30秒あたり 240 CU 秒</td><td class="src">1, 2</td></tr>
+<tr><td class="no">A-5</td><td class="item">F16 の CU</td><td class="val">16 CU（EM2/A2 相当、v-core 2）</td><td class="note">30秒あたり 480 CU 秒</td><td class="src">1, 2</td></tr>
+<tr><td class="no">A-6</td><td class="item">F32 の CU</td><td class="val">32 CU（EM3/A3 相当、v-core 4）</td><td class="note">30秒あたり 960 CU 秒</td><td class="src">1, 2</td></tr>
+<tr><td class="no">A-7</td><td class="item">F64 の CU</td><td class="val">64 CU（P1/A4 相当、v-core 8）</td><td class="note">30秒あたり 1,920 CU 秒。Free ライセンス閲覧の境界</td><td class="src">1, 2</td></tr>
+<tr><td class="no">A-8</td><td class="item">F128 の CU</td><td class="val">128 CU（P2/A5 相当、v-core 16）</td><td class="note">30秒あたり 3,840 CU 秒</td><td class="src">1, 2</td></tr>
+<tr><td class="no">A-9</td><td class="item">F256 の CU</td><td class="val">256 CU（P3/A6 相当、v-core 32）</td><td class="note">30秒あたり 7,680 CU 秒</td><td class="src">1, 2</td></tr>
+<tr><td class="no">A-10</td><td class="item">F512 の CU</td><td class="val">512 CU（P4/A7 相当、v-core 64）</td><td class="note">30秒あたり 15,360 CU 秒。全リージョンでは未提供</td><td class="src">1, 2, 42</td></tr>
+<tr><td class="no">A-11</td><td class="item">F1024 の CU</td><td class="val">1,024 CU（P5/A8 相当、v-core 128）</td><td class="note">30秒あたり 30,720 CU 秒</td><td class="src">1, 2</td></tr>
+<tr><td class="no">A-12</td><td class="item">F2048 の CU</td><td class="val">2,048 CU（v-core 256）</td><td class="note">30秒あたり 61,440 CU 秒</td><td class="src">1, 2</td></tr>
+<tr><td class="no">A-13</td><td class="item">F4096 の CU</td><td class="val">4,096 CU（v-core 512）</td><td class="note">30秒あたり 122,880 CU 秒</td><td class="src">1, 2</td></tr>
+<tr><td class="no">A-14</td><td class="item">F8192 の CU</td><td class="val">8,192 CU（v-core 1,024）</td><td class="note">30秒あたり 245,760 CU 秒</td><td class="src">1, 2</td></tr>
+<tr><td class="no">A-15</td><td class="item">課金単位（F SKU）</td><td class="val">秒課金・最低 1 分</td><td class="note">価格はリージョンごとに異なる</td><td class="src">1</td></tr>
+<tr><td class="no">A-16</td><td class="item">予約による削減率</td><td class="val">1 年／3 年予約で従量課金比 <strong>約 41%</strong></td><td class="note">公式価格ページの記載</td><td class="src">60</td></tr>
+<tr><td class="no">A-17</td><td class="item">具体的な価格（円）</td><td class="val"><span class="unconfirmed">未確認</span></td><td class="note">価格ページが動的表示のため金額を取得できず。リージョン・通貨を指定して要確認</td><td class="src">60</td></tr>
+<tr><td class="no">A-18</td><td class="item">OneLake ストレージ課金</td><td class="val">GB 単位の従量課金（Hot / Cool / Cold / Cache の階層別単価）</td><td class="note">CU を消費しない別メーター</td><td class="src">17, 60</td></tr>
+<tr><td class="no">A-19</td><td class="item">ミラーリング無償ストレージ</td><td class="val">購入 CU 1 につき 1 TB（F2=2TB、F64=64TB、F1024=1,024TB）</td><td class="note">超過分と容量一時停止中は OneLake ストレージとして課金</td><td class="src">33, 60</td></tr>
+<tr><td class="no">A-20</td><td class="item">Free ライセンスの付与</td><td class="val">テナントで Fabric が有効なら初回サインイン時に自動付与</td><td class="note">Power BI 以外の Fabric アイテムを F／Trial 容量で作成・共有できる</td><td class="src">1</td></tr>
+<tr><td class="no">A-21</td><td class="item">Free で Power BI アイテムを閲覧できる条件</td><td class="val">F64 以上または P 容量 ＋ 閲覧者ロール</td><td class="note">F64 未満は閲覧者にも Pro / PPU / 個人試用版が必要</td><td class="src">1, 4</td></tr>
+<tr><td class="no">A-22</td><td class="item">Pro ライセンスの必要条件</td><td class="val">My workspace 以外での Power BI アイテムの作成・共有</td><td class="note">組織に最低 1 名の Pro または PPU が必要（Power BI を使う場合）</td><td class="src">1</td></tr>
+<tr><td class="no">A-23</td><td class="item">PPU の制約</td><td class="val">Fabric 容量をプロビジョニングしない</td><td class="note">Lakehouse・Warehouse・ノートブックの作成・実行には F 容量または Trial が必要</td><td class="src">1</td></tr>
+<tr><td class="no">A-24</td><td class="item">PPU のコスト優位性の目安</td><td class="val">Premium 機能が必要なユーザーが 250 人未満</td><td class="note">公式の記載</td><td class="src">1</td></tr>
+<tr><td class="no">A-25</td><td class="item">PPU の更新回数</td><td class="val">1 日 48 回</td><td class="note">1GB 超のセマンティックモデル、XMLA エンドポイントに対応</td><td class="src">1</td></tr>
+<tr><td class="no">A-26</td><td class="item">試用容量の期間</td><td class="val">60 日</td><td class="note">キャンセルしない限り。サイズ変更しても延長されない</td><td class="src">12</td></tr>
+<tr><td class="no">A-27</td><td class="item">試用容量のサイズ</td><td class="val">F4（4 CU）または F64（64 CU）</td><td class="note">管理ポータル &gt; 容量の設定 &gt; 試用版タブで変更（対象条件あり）</td><td class="src">12</td></tr>
+<tr><td class="no">A-28</td><td class="item">試用容量のストレージ</td><td class="val">OneLake に最大 1 TB</td><td class="note">-</td><td class="src">12</td></tr>
+<tr><td class="no">A-29</td><td class="item">試用容量で使えない機能</td><td class="val">Copilot、信頼されたワークスペースアクセス、AI 体験（Data agent / AI functions / AI services）、Private Link、オートスケール</td><td class="note">マネージドプライベートエンドポイントと Free 閲覧は試用でも可</td><td class="src">4, 12</td></tr>
+<tr><td class="no">A-30</td><td class="item">試用容量の SQL database 数</td><td class="val">3</td><td class="note">他の容量には上限なし（ワークスペース単位の 150 は別途適用）</td><td class="src">12, 32</td></tr>
+<tr><td class="no">A-31</td><td class="item">試用終了後の保持</td><td class="val">7 日間 OneLake に保持</td><td class="note">期間内に F または P 容量へ再割り当てすれば復帰可能</td><td class="src">12</td></tr>
+<tr><td class="no">A-32</td><td class="item">試用容量数のテナント上限</td><td class="val"><span class="unconfirmed">未確認</span>（上限が存在する旨のみ記載）</td><td class="note">上限到達時は Start trial が表示されない／作成プロンプトが出ない</td><td class="src">12</td></tr>
+<tr><td class="no">A-33</td><td class="item">試用容量の用途</td><td class="val">評価・テスト専用</td><td class="note">本番・業務クリティカル用途には使用しないよう明記</td><td class="src">12</td></tr>
+<tr><td class="no">A-34</td><td class="item">Fabric data agent の SKU 要件</td><td class="val">F SKU・P SKU とも可</td><td class="note">有料 F2 以上、または Fabric 有効化済み P1 以上</td><td class="src">4, 45</td></tr>
+<tr><td class="no">A-35</td><td class="item">ARM API / Terraform</td><td class="val">F SKU のみ</td><td class="note">P SKU は非対応</td><td class="src">4</td></tr>
+<tr><td class="no">A-36</td><td class="item">マネージドプライベートエンドポイント</td><td class="val">F SKU のみ（試用容量も可）</td><td class="note">P SKU は非対応</td><td class="src">4</td></tr>
+<tr><td class="no">A-37</td><td class="item">オンデマンドのサイズ変更</td><td class="val">F SKU のみ</td><td class="note">P SKU は非対応</td><td class="src">4</td></tr>
+<tr><td class="no">A-38</td><td class="item">容量の一時停止・再開</td><td class="val">F SKU のみ</td><td class="note">P SKU は非対応</td><td class="src">4, 8</td></tr>
+<tr><td class="no">A-39</td><td class="item">Power BI オートスケール</td><td class="val">P SKU のみ</td><td class="note">F SKU は非対応（代わりに容量オーバーエージ／スケールアップ）</td><td class="src">4</td></tr>
+<tr><td class="no">A-40</td><td class="item">Spark オートスケール課金</td><td class="val">F SKU のみ</td><td class="note">P SKU は非対応</td><td class="src">4, 26</td></tr>
+<tr><td class="no">A-41</td><td class="item">信頼されたワークスペースアクセス</td><td class="val">F SKU のみ（購入済み F 容量が必要）</td><td class="note">ワークスペース ID 自体は SKU を問わず作成可能（My workspace を除く）</td><td class="src">4, 50</td></tr>
+<tr><td class="no">A-42</td><td class="item">ワークスペースレベル Private Link</td><td class="val">F SKU のみ</td><td class="note">P SKU は非対応</td><td class="src">4</td></tr>
+<tr><td class="no">A-43</td><td class="item">ワークスペースの顧客管理キー（CMK）</td><td class="val">F SKU のみ</td><td class="note">Azure Key Vault のキーで Microsoft 暗号化キーを暗号化</td><td class="src">4, 19</td></tr>
+<tr><td class="no">A-44</td><td class="item">P SKU の位置づけ</td><td class="val">廃止方向（新規・既存とも F SKU 推奨）</td><td class="note">Microsoft が購入オプションを集約中と明記</td><td class="src">1</td></tr>
+<tr><td class="no">A-45</td><td class="item">容量作成に必要な Azure RBAC</td><td class="val"><code>Microsoft.Fabric/capacities/read</code>, <code>/write</code>, <code>/suspend/action</code>, <code>/resume/action</code></td><td class="note">カスタムロール推奨。Owner / Contributor は過剰権限</td><td class="src">8, 10</td></tr>
+<tr><td class="no">A-46</td><td class="item">容量作成の前提</td><td class="val"><code>Microsoft.Fabric</code> リソースプロバイダーの登録、十分な CU クォータ</td><td class="note">例：F64 には 64 CU の空きクォータが必要</td><td class="src">9, 10</td></tr>
+<tr><td class="no">A-47</td><td class="item">容量管理者の条件</td><td class="val">容量をプロビジョニングするテナントに所属。B2B ユーザーは不可</td><td class="note">-</td><td class="src">10</td></tr>
+<tr><td class="no">A-48</td><td class="item">購入経路</td><td class="val">Azure ポータル直接購入、または CSP 経由</td><td class="note">購入経路により Fabric の動作は変わらない</td><td class="src">10</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="B">
+<h2>B. 容量制御（スロットリング・サージ保護・オーバーエージ）（38項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">B-1</td><td class="item">タイムポイント</td><td class="val">30 秒</td><td class="note">24 時間＝2,880 タイムポイント</td><td class="src">3</td></tr>
+<tr><td class="no">B-2</td><td class="item">スムージング（対話型）</td><td class="val">最短 5 分〜最大 64 分</td><td class="note">消費 CU 量に応じて変動</td><td class="src">3</td></tr>
+<tr><td class="no">B-3</td><td class="item">スムージング（バックグラウンド）</td><td class="val">24 時間</td><td class="note">-</td><td class="src">3</td></tr>
+<tr><td class="no">B-4</td><td class="item">オーバーエージ保護</td><td class="val">将来 10 分ぶんの容量まで先行消費可</td><td class="note">この範囲ではスロットリングされない</td><td class="src">3</td></tr>
+<tr><td class="no">B-5</td><td class="item">スロットリング段階1（対話型の遅延）</td><td class="val">10 分超〜60 分：送信時に <strong>20 秒</strong>遅延</td><td class="note">Real-Time Intelligence にはこの段階を適用しない</td><td class="src">3</td></tr>
+<tr><td class="no">B-6</td><td class="item">スロットリング段階2（対話型の拒否）</td><td class="val">60 分超〜24 時間：対話型ジョブを拒否</td><td class="note">バックグラウンドジョブは開始・実行可能</td><td class="src">3</td></tr>
+<tr><td class="no">B-7</td><td class="item">スロットリング段階3（全拒否）</td><td class="val">24 時間超：すべての新規要求を拒否</td><td class="note">キャリーフォワード完済まで継続</td><td class="src">3</td></tr>
+<tr><td class="no">B-8</td><td class="item">スロットリング時のエラー</td><td class="val">ステータス <code>CapacityLimitExceeded</code></td><td class="note">「Your organization's Fabric compute capacity has exceeded its limits.」「Cannot load model due to reaching capacity limits」</td><td class="src">3, 49</td></tr>
+<tr><td class="no">B-9</td><td class="item">実行中ジョブへの影響</td><td class="val">なし（開始済みジョブは完了まで実行）</td><td class="note">スロットリング開始後に要求された操作のみが対象</td><td class="src">3</td></tr>
+<tr><td class="no">B-10</td><td class="item">複合スロットリング保護の対象</td><td class="val">DirectQuery でセマンティックモデルへ接続するセマンティックモデル／ページ分割レポートからの DAX クエリ</td><td class="note">チェーンに参加する容量ごとに 1 回だけ判定</td><td class="src">3</td></tr>
+<tr><td class="no">B-11</td><td class="item">Eventstream のスロットリング例外</td><td class="val">新規操作を拒否せず、ストリーム維持の CU 割当を削減</td><td class="note">長期間実行される操作があるため</td><td class="src">3</td></tr>
+<tr><td class="no">B-12</td><td class="item">Warehouse の操作分類</td><td class="val">ほぼ全操作がバックグラウンド</td><td class="note">24 時間スムージングの恩恵を受ける。対話型起点の連鎖は対話型として抑制され得る</td><td class="src">3, 5</td></tr>
+<tr><td class="no">B-13</td><td class="item">曖昧な操作の分類</td><td class="val">バックグラウンドへフォールバック</td><td class="note">顧客に有利な扱い</td><td class="src">3</td></tr>
+<tr><td class="no">B-14</td><td class="item">スロットリング計算の対象</td><td class="val">課金対象の操作のみ</td><td class="note">一部プレビュー機能の非課金操作は対象外</td><td class="src">3</td></tr>
+<tr><td class="no">B-15</td><td class="item">スケーリングの注意境界</td><td class="val">F256 と F512 をまたぐスケーリングは体験が遅くなる場合あり</td><td class="note">公式の注記</td><td class="src">3</td></tr>
+<tr><td class="no">B-16</td><td class="item">スロットリング解消手段</td><td class="val">SKU 拡大／一時停止・再開／容量オーバーエージ（3倍課金）／P SKU はオートスケール</td><td class="note">容量は自己回復するため待機も選択肢</td><td class="src">3</td></tr>
+<tr><td class="no">B-17</td><td class="item">サージ保護（容量）の判定指標</td><td class="val">24 時間バックグラウンド率</td><td class="note">拒否しきい値と回復しきい値を管理者が設定</td><td class="src">7</td></tr>
+<tr><td class="no">B-18</td><td class="item">サージ保護未設定時の拒否点</td><td class="val">100%</td><td class="note">サージ保護有効時はより早く拒否できる</td><td class="src">7</td></tr>
+<tr><td class="no">B-19</td><td class="item">サージ保護の対象 SKU</td><td class="val">Fabric SKU のみ</td><td class="note">他の SKU 種別は非対応</td><td class="src">7</td></tr>
+<tr><td class="no">B-20</td><td class="item">サージ保護の非対象操作</td><td class="val">オートスケール課金の操作、OneLake の一部操作</td><td class="note">実行中ジョブも停止しない</td><td class="src">7</td></tr>
+<tr><td class="no">B-21</td><td class="item">ワークスペース単位の CU 上限</td><td class="val">容量全体に対する割合（%）／ローリング 24 時間</td><td class="note">例：F2（48 CU 時間/日）の 5% = 2.4 CU 時間/日</td><td class="src">7</td></tr>
+<tr><td class="no">B-22</td><td class="item">ワークスペースの状態</td><td class="val">Available / Mission Critical / Blocked</td><td class="note">Mission Critical でも容量レベルのスロットリングは適用される</td><td class="src">7</td></tr>
+<tr><td class="no">B-23</td><td class="item">ワークスペース上限の評価間隔</td><td class="val">5 分ごと</td><td class="note">ソフトリミットとして扱う</td><td class="src">7</td></tr>
+<tr><td class="no">B-24</td><td class="item">ワークスペース サージ保護の非適用アイテム</td><td class="val">Dataflow Gen1、ページ分割レポート、スコアカード、Graph model、Activator、Dataflow Gen2 の編集</td><td class="note">Activator は既存のみ動作継続、新規作成不可。Dataflow Gen2 の更新はブロックされる</td><td class="src">7</td></tr>
+<tr><td class="no">B-25</td><td class="item">ブロック解除方法</td><td class="val">Mission Critical 指定、またはブロック期間の満了</td><td class="note">検出ルールの変更・削除では解除されない</td><td class="src">7</td></tr>
+<tr><td class="no">B-26</td><td class="item">容量オーバーエージの課金レート</td><td class="val">従量課金の 3 倍</td><td class="note">SKU 割当を超えた CU 時間のみ。常時課金なし</td><td class="src">6</td></tr>
+<tr><td class="no">B-27</td><td class="item">容量オーバーエージの発動点</td><td class="val">対話型遅延しきい値の割合が 100% 超</td><td class="note">その時点の累積キャリーフォワードが課金対象</td><td class="src">6</td></tr>
+<tr><td class="no">B-28</td><td class="item">容量オーバーエージの上限設定</td><td class="val">ローリング 24 時間の CU 時間上限</td><td class="note">5 分間隔で評価するため多少超過し得る</td><td class="src">6</td></tr>
+<tr><td class="no">B-29</td><td class="item">容量オーバーエージのクォータ消費</td><td class="val">設定上限の 1/24（48 CU 時間 → 2 CU）</td><td class="note">クォータ不足時は有効化不可</td><td class="src">6</td></tr>
+<tr><td class="no">B-30</td><td class="item">容量オーバーエージの推奨上限</td><td class="val">1 日の CU 時間の 1/3 未満</td><td class="note">超えると SKU 拡大と同等コスト</td><td class="src">6</td></tr>
+<tr><td class="no">B-31</td><td class="item">容量オーバーエージの対象 SKU</td><td class="val">F SKU のみ</td><td class="note">プレビュー機能</td><td class="src">6</td></tr>
+<tr><td class="no">B-32</td><td class="item">1 日あたりの CU 時間</td><td class="val">F2=48／F8=192／F64=1,536／F256=6,144／F1024=24,576／F8192=196,608</td><td class="note">オーバーエージ上限設定の目安</td><td class="src">6</td></tr>
+<tr><td class="no">B-33</td><td class="item">一時停止時の課金</td><td class="val">累積オーバーエージ＋スムージング済み操作を合算して請求</td><td class="note">再開時は将来容量の消費がゼロになる</td><td class="src">3, 8</td></tr>
+<tr><td class="no">B-34</td><td class="item">一時停止とストレージ課金</td><td class="val">ストレージ課金は継続</td><td class="note">容量停止中はトランザクションが拒否されるため OneLake の CU 消費はなし</td><td class="src">8, 17, 31</td></tr>
+<tr><td class="no">B-35</td><td class="item">一時停止中の Warehouse エラー</td><td class="val">SQL エラー 24800（サインイン時）／24802（既存接続でのクエリ）</td><td class="note">実行中要求はキャンセル、トランザクションはロールバック</td><td class="src">31</td></tr>
+<tr><td class="no">B-36</td><td class="item">再開後の受付開始</td><td class="val">数分かかる場合あり</td><td class="note">キャッシュがクリアされ、数回の実行までは性能低下</td><td class="src">31</td></tr>
+<tr><td class="no">B-37</td><td class="item">クォータの単位</td><td class="val">サブスクリプション・リージョン単位の CU 上限</td><td class="note">利用可能クォータ = limit − currentValue。api-version 2023-11-01</td><td class="src">9</td></tr>
+<tr><td class="no">B-38</td><td class="item">クォータ増加申請</td><td class="val">Azure ポータルの Quotas、または ARM API／サポート要求</td><td class="note">申請後は数分で可否が通知される</td><td class="src">9</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="C">
+<h2>C. CU 消費レート（ワークロード別）（40項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">C-1</td><td class="item">Spark の換算</td><td class="val">1 CU = 2 Spark VCore</td><td class="note">バースト倍率 3 倍（F2・F4 を除く）</td><td class="src">5, 22, 23</td></tr>
+<tr><td class="no">C-2</td><td class="item">Data Warehouse の換算</td><td class="val">1 DW コア = 0.538 CU</td><td class="note">Warehouse Query / SQL Endpoint Query / Warehouse Snapshot Query</td><td class="src">5</td></tr>
+<tr><td class="no">C-3</td><td class="item">Data Warehouse（アクセラレーション）</td><td class="val">1 コア = 3.446 CU</td><td class="note">クエリアクセラレーション有効ワークスペース</td><td class="src">5</td></tr>
+<tr><td class="no">C-4</td><td class="item">SQL database の換算</td><td class="val">1 CU = 0.383 SQL database vCore</td><td class="note">SQL Usage は対話型操作として計上</td><td class="src">5</td></tr>
+<tr><td class="no">C-5</td><td class="item">Power BI の換算</td><td class="val">8 CU = 1 Power BI v-core</td><td class="note">使用量は CU 処理時間（秒）で報告</td><td class="src">5</td></tr>
+<tr><td class="no">C-6</td><td class="item">API for GraphQL</td><td class="val">10 CU／時間</td><td class="note">リクエスト／レスポンスの処理時間を CU 秒で計上（対話型）</td><td class="src">5</td></tr>
+<tr><td class="no">C-7</td><td class="item">パイプライン：データ移動</td><td class="val">1.5 CU 時間</td><td class="note">Copy アクティビティ実行時間 ÷ データ統合ユニット</td><td class="src">5, 35</td></tr>
+<tr><td class="no">C-8</td><td class="item">パイプライン：アクティビティ実行</td><td class="val">0.0056 CU 時間／実行</td><td class="note">コピー以外のアクティビティ 1 回あたり</td><td class="src">35</td></tr>
+<tr><td class="no">C-9</td><td class="item">パイプライン：SSIS</td><td class="val">1.35 CU 時間／vCore</td><td class="note">Invoke SSIS package アクティビティの稼働時間</td><td class="src">35</td></tr>
+<tr><td class="no">C-10</td><td class="item">Dataflow Gen2（CI/CD）標準</td><td class="val">10 分まで 12 CU/秒、10 分超は 1.5 CU/秒</td><td class="note">2 段階レート。Mashup エンジンのクエリ実行時間ベース</td><td class="src">36</td></tr>
+<tr><td class="no">C-11</td><td class="item">Dataflow Gen2（非 CI/CD）標準</td><td class="val">16 CU/秒</td><td class="note">全実行時間に一律適用</td><td class="src">36</td></tr>
+<tr><td class="no">C-12</td><td class="item">High Scale Dataflow Compute</td><td class="val">6 CU/秒</td><td class="note">ステージング有効時の Lakehouse/Warehouse SQL エンジン実行時間。ワークスペース単位で報告</td><td class="src">36</td></tr>
+<tr><td class="no">C-13</td><td class="item">Dataflow Gen2 ファストコピー</td><td class="val">1.5 CU/秒</td><td class="note">全コアの合計実行時間（経過時間ではない）</td><td class="src">36</td></tr>
+<tr><td class="no">C-14</td><td class="item">Mapping Data Flow 変換</td><td class="val">現時点では非課金（プレビュー）</td><td class="note">価格確定後にドキュメント更新予定</td><td class="src">36</td></tr>
+<tr><td class="no">C-15</td><td class="item">VNet データゲートウェイ</td><td class="val">4 CU（稼働時間ベース）</td><td class="note">Fabric アイテムの課金に加算される独立メーター</td><td class="src">36</td></tr>
+<tr><td class="no">C-16</td><td class="item">Copilot 入力プロンプト</td><td class="val">100 CU 秒／1,000 トークン</td><td class="note">約 750 語 = 1,000 トークン</td><td class="src">44</td></tr>
+<tr><td class="no">C-17</td><td class="item">Copilot キャッシュ済み入力</td><td class="val">10 CU 秒／1,000 トークン</td><td class="note">プロンプトキャッシュは自動適用（設定不要）</td><td class="src">44</td></tr>
+<tr><td class="no">C-18</td><td class="item">Copilot 出力コンプリーション</td><td class="val">400 CU 秒／1,000 トークン</td><td class="note">-</td><td class="src">44</td></tr>
+<tr><td class="no">C-19</td><td class="item">Copilot の操作種別</td><td class="val">バックグラウンド</td><td class="note">24 時間スムージングの対象</td><td class="src">5, 44</td></tr>
+<tr><td class="no">C-20</td><td class="item">Copilot 試算（公式例）</td><td class="val">入力2,000＋出力500 トークン = 400 CU 秒（6.67 CU 分）</td><td class="note">F64 なら 1 日 13,824 リクエスト超まで実行可能という計算</td><td class="src">44</td></tr>
+<tr><td class="no">C-21</td><td class="item">OneLake Read（Hot）</td><td class="val">104 CU 秒／4MB・10,000 件</td><td class="note">Cool 260／Cold 2,600 CU 秒</td><td class="src">17</td></tr>
+<tr><td class="no">C-22</td><td class="item">OneLake Write（Hot）</td><td class="val">1,626 CU 秒／4MB・10,000 件</td><td class="note">Cool 2,600／Cold 5,200 CU 秒</td><td class="src">17</td></tr>
+<tr><td class="no">C-23</td><td class="item">OneLake Other Operations</td><td class="val">104 CU 秒／10,000 件</td><td class="note">階層によらず同一</td><td class="src">17</td></tr>
+<tr><td class="no">C-24</td><td class="item">OneLake Iterative Read</td><td class="val">1,626 CU 秒／10,000 件</td><td class="note">階層によらず同一</td><td class="src">17</td></tr>
+<tr><td class="no">C-25</td><td class="item">OneLake Iterative Write</td><td class="val">1,300 CU 秒／100 件</td><td class="note">階層によらず同一</td><td class="src">17</td></tr>
+<tr><td class="no">C-26</td><td class="item">OneLake Data Retrieval</td><td class="val">Cool 200 CU 秒／GB、Cold 600 CU 秒／GB</td><td class="note">Hot は該当なし</td><td class="src">17</td></tr>
+<tr><td class="no">C-27</td><td class="item">トランザクションのカウント単位</td><td class="val">4 MB ブロックごとに 1 件（4MB 未満は 1 件）</td><td class="note">例：16MB × 10,000 回読み取り = 40,000 件 = 416 CU 秒</td><td class="src">17</td></tr>
+<tr><td class="no">C-28</td><td class="item">OneLake BCDR Write（Hot）</td><td class="val">3,056 CU 秒／4MB・10,000 件</td><td class="note">Cool 5,200／Cold 9,880 CU 秒。BCDR 有効時は書き込みコストが上昇</td><td class="src">17</td></tr>
+<tr><td class="no">C-29</td><td class="item">OneLake BCDR Iterative Write</td><td class="val">2,730 CU 秒／100 件</td><td class="note">-</td><td class="src">17</td></tr>
+<tr><td class="no">C-30</td><td class="item">OneLake セキュリティ RLS</td><td class="val">1 CU 秒／100 万行</td><td class="note">RLS で保護されたテーブルの行数に基づく</td><td class="src">17</td></tr>
+<tr><td class="no">C-31</td><td class="item">OneLake 診断の書き込み</td><td class="val">1,626 CU 秒／4MB・10,000 件（BCDR 時 3,056）</td><td class="note">-</td><td class="src">17</td></tr>
+<tr><td class="no">C-32</td><td class="item">OneLake 診断のデータ転送</td><td class="val">1.389 CU 時間／GB</td><td class="note">-</td><td class="src">17</td></tr>
+<tr><td class="no">C-33</td><td class="item">Eventstream の課金メーター</td><td class="val">Per Hour（定額）／Data Traffic per GB／Processor Per Hour／Connectors Per vCore Hour</td><td class="note">Data Traffic は 24 時間保持を含む</td><td class="src">5</td></tr>
+<tr><td class="no">C-34</td><td class="item">Eventhouse の課金</td><td class="val">Eventhouse UpTime（アクティブ秒数 × 仮想コア数）</td><td class="note">例：4 仮想コアで 30 秒 = 120 CU 秒</td><td class="src">39</td></tr>
+<tr><td class="no">C-35</td><td class="item">Spark オンデマンド課金</td><td class="val">0.5 CU 時間</td><td class="note">アクティブなジョブ計算にのみ課金。バースト・スムージングなし</td><td class="src">26</td></tr>
+<tr><td class="no">C-36</td><td class="item">User Data Functions</td><td class="val">実行・ポータルテスト（対話型）＋ OneLake の静的ストレージ／読み書き（バックグラウンド）</td><td class="note">テストセッションは最低 15 分</td><td class="src">5</td></tr>
+<tr><td class="no">C-37</td><td class="item">Data agent の計上</td><td class="val">LlmPlugin アイテムの「AI query」（バックグラウンド）</td><td class="note">Copilot と同じ「Copilot and AI」メーター</td><td class="src">5</td></tr>
+<tr><td class="no">C-38</td><td class="item">Operations agent のメーター</td><td class="val">compute／investigation reasoning／autonomous reasoning の 3 種</td><td class="note">対話利用では Copilot in Fabric の操作も消費する</td><td class="src">5</td></tr>
+<tr><td class="no">C-39</td><td class="item">R / Python ビジュアル</td><td class="val">Power BI の R/Py ビジュアルは課金しない</td><td class="note">ただし Power BI scripting visual execution は Spark メモリ最適化 CU として計上される記載あり</td><td class="src">5</td></tr>
+<tr><td class="no">C-40</td><td class="item">Spark 起因 OneLake 操作の計上是正</td><td class="val">2026 年 10 月 1 日から</td><td class="note">レート据え置きだが CU 消費が増える可能性あり</td><td class="src">17</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="D">
+<h2>D. OneLake（ストレージ・ショートカット・保護）（36項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">D-1</td><td class="item">テナントあたりの OneLake 数</td><td class="val">1（削除・複数作成不可）</td><td class="note">プロビジョニング不要</td><td class="src">15</td></tr>
+<tr><td class="no">D-2</td><td class="item">基盤</td><td class="val">Azure Data Lake Storage Gen2</td><td class="note">ADLS Gen2 / Blob API のサブセットをサポート</td><td class="src">11, 15</td></tr>
+<tr><td class="no">D-3</td><td class="item">テーブル形式</td><td class="val">Delta Parquet（既定）／Apache Iceberg</td><td class="note">メタデータ仮想化により相互読み取りが可能</td><td class="src">15</td></tr>
+<tr><td class="no">D-4</td><td class="item">グローバルエンドポイント</td><td class="val"><code>https://onelake.dfs.fabric.microsoft.com/&lt;WS&gt;/&lt;Item&gt;/...</code></td><td class="note">ワークスペース＝コンテナー、アイテム＝フォルダー</td><td class="src">15, 16</td></tr>
+<tr><td class="no">D-5</td><td class="item">リージョン別エンドポイント</td><td class="val">Private Link 経由では動作しない</td><td class="note">グローバルエンドポイントを使用する</td><td class="src">51</td></tr>
+<tr><td class="no">D-6</td><td class="item">外部アプリからのアクセス制御</td><td class="val">テナント設定「Users can access data stored in OneLake with apps external to Fabric」</td><td class="note">オフでも内部アプリ（Spark・DW 等）は動作。<strong>OneLake セキュリティでショートカットを使うにはオンが必要</strong></td><td class="src">19</td></tr>
+<tr><td class="no">D-7</td><td class="item">ショートカット作成可能なアイテム</td><td class="val">Lakehouse、KQL データベース</td><td class="note">REST API でも作成可能</td><td class="src">16</td></tr>
+<tr><td class="no">D-8</td><td class="item">Tables 配下のショートカット</td><td class="val">最上位のみ（サブディレクトリ不可）</td><td class="note">Delta 形式ならテーブルとして自動認識</td><td class="src">16</td></tr>
+<tr><td class="no">D-9</td><td class="item">Files 配下のショートカット</td><td class="val">階層のどこにでも作成可、形式制約なし</td><td class="note">テーブル検出は行われない</td><td class="src">16</td></tr>
+<tr><td class="no">D-10</td><td class="item">アイテムあたりのショートカット数</td><td class="val">最大 100,000</td><td class="note">アイテムにはアプリ・Lakehouse・Warehouse・レポート等を含む</td><td class="src">16</td></tr>
+<tr><td class="no">D-11</td><td class="item">1 OneLake パスのショートカット数</td><td class="val">最大 10</td><td class="note">-</td><td class="src">16</td></tr>
+<tr><td class="no">D-12</td><td class="item">ショートカット間の直接リンク数</td><td class="val">最大 5</td><td class="note">-</td><td class="src">16</td></tr>
+<tr><td class="no">D-13</td><td class="item">使用不可の文字</td><td class="val"><code>%</code>、<code>+</code></td><td class="note">名称・親パス・ターゲットパスすべて</td><td class="src">16</td></tr>
+<tr><td class="no">D-14</td><td class="item">非ラテン文字</td><td class="val">非対応</td><td class="note">-</td><td class="src">16</td></tr>
+<tr><td class="no">D-15</td><td class="item">テーブル名の空白</td><td class="val">Delta は空白入りテーブル名に非対応</td><td class="note">空白を含むショートカットは Delta テーブルと認識されない</td><td class="src">16</td></tr>
+<tr><td class="no">D-16</td><td class="item">Table API のショートカット認識</td><td class="val">最大 1 分</td><td class="note">-</td><td class="src">16</td></tr>
+<tr><td class="no">D-17</td><td class="item">スキーマショートカット</td><td class="val">スキーマ対応 Lakehouse のみ</td><td class="note">-</td><td class="src">16</td></tr>
+<tr><td class="no">D-18</td><td class="item">ショートカットキャッシュの保持期間</td><td class="val">1〜28 日（アクセスでリセット）</td><td class="note">ワークスペース設定 &gt; OneLake タブ</td><td class="src">16</td></tr>
+<tr><td class="no">D-19</td><td class="item">キャッシュ対象外のファイルサイズ</td><td class="val">1 GB 超の個別ファイル</td><td class="note">-</td><td class="src">16</td></tr>
+<tr><td class="no">D-20</td><td class="item">キャッシュ対応のショートカット種別</td><td class="val">GCS、S3、S3 互換、オンプレミスデータゲートウェイ</td><td class="note">Entra SPN 認証のオンプレミス S3 も対応</td><td class="src">16</td></tr>
+<tr><td class="no">D-21</td><td class="item">内部ショートカットの認証</td><td class="val">呼び出しユーザーの ID（パススルー）</td><td class="note">Direct Lake over SQL／委任 ID モードでは所有者 ID になる</td><td class="src">16, 20</td></tr>
+<tr><td class="no">D-22</td><td class="item">外部ショートカットの認証</td><td class="val">クラウド接続による委任（バインド操作）</td><td class="note">接続への権限がないユーザーは作成不可</td><td class="src">16, 20</td></tr>
+<tr><td class="no">D-23</td><td class="item">ショートカット削除の挙動</td><td class="val">カスケード削除なし</td><td class="note">ショートカット内のファイル削除は、権限があればターゲット側も削除される</td><td class="src">16</td></tr>
+<tr><td class="no">D-24</td><td class="item">系列（lineage）の制限</td><td class="val">Warehouse・セマンティックモデルへのショートカットは未対応</td><td class="note">系列ビューは単一ワークスペースにスコープ</td><td class="src">16</td></tr>
+<tr><td class="no">D-25</td><td class="item">冗長性（AZ 対応リージョン）</td><td class="val">ZRS（3 ゾーン同期コピー）、年間 12 nines</td><td class="note">99.9999999999% 以上</td><td class="src">18</td></tr>
+<tr><td class="no">D-26</td><td class="item">冗長性（AZ 非対応リージョン）</td><td class="val">LRS、年間 11 nines</td><td class="note">99.999999999% 以上</td><td class="src">18</td></tr>
+<tr><td class="no">D-27</td><td class="item">BCDR の設定単位</td><td class="val">容量単位（有効／無効）</td><td class="note">セカンダリは Azure 標準リージョンペアで固定、変更不可</td><td class="src">18</td></tr>
+<tr><td class="no">D-28</td><td class="item">BCDR のレプリケーション</td><td class="val">非同期</td><td class="note">災害時に未コピー分は失われる。フェールオーバー後はローカル冗長のみ</td><td class="src">18</td></tr>
+<tr><td class="no">D-29</td><td class="item">BCDR 有効化に時間がかかるリージョン</td><td class="val">East US 2、Central US、East US、West US、<strong>Japan East、Japan West</strong>、North Europe、West Europe</td><td class="note">状態は容量設定の OneLake Geo-replication 列で確認</td><td class="src">18</td></tr>
+<tr><td class="no">D-30</td><td class="item">論理削除の保持期間</td><td class="val">7 日</td><td class="note">論理削除データもアクティブデータと同レートで課金</td><td class="src">15, 17, 18</td></tr>
+<tr><td class="no">D-31</td><td class="item">ストレージ階層</td><td class="val">Hot / Cool / Cold（＋ Cache、BCDR 各階層）</td><td class="note">Cool・Cold には GB 単位の取り出し課金（CU 消費）</td><td class="src">17, 60</td></tr>
+<tr><td class="no">D-32</td><td class="item">ストレージレポート</td><td class="val">ワークスペース設定 &gt; OneLake &gt; ストレージレポート</td><td class="note">表示アイテム・隠れたシステムデータ・論理削除データを表示。生成時に CU を消費</td><td class="src">17</td></tr>
+<tr><td class="no">D-33</td><td class="item">ショートカット経由の課金</td><td class="val">トランザクションは<strong>ショートカット作成側</strong>の容量、ストレージは<strong>データ保存側</strong>の容量</td><td class="note">OneLake 外部への参照は Fabric の CU を消費しない（外部サービス側の課金）</td><td class="src">17</td></tr>
+<tr><td class="no">D-34</td><td class="item">OneLake 診断</td><td class="val">ワークスペース単位で有効化し、Lakehouse へログ出力</td><td class="note">UI 操作、API／分析エンジン、ショートカット経由のアクセスを記録</td><td class="src">15, 19</td></tr>
+<tr><td class="no">D-35</td><td class="item">コントロールプレーン操作の監査</td><td class="val">Fabric 監査ログ</td><td class="note">セキュリティロール変更・ショートカット・共有・ライフサイクル・ストレージ階層など</td><td class="src">19</td></tr>
+<tr><td class="no">D-36</td><td class="item">Windows からのアクセス</td><td class="val">OneLake file explorer for Windows</td><td class="note">エクスプローラーからアップロード・ダウンロード・編集</td><td class="src">15</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="E">
+<h2>E. OneLake セキュリティ（22項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">E-1</td><td class="item">モデル</td><td class="val">ロールベース（RBAC）、既定拒否</td><td class="note">Grant ロールのみ（Deny ロールは非対応）</td><td class="src">20</td></tr>
+<tr><td class="no">E-2</td><td class="item">権限種別</td><td class="val">Read、ReadWrite</td><td class="note">Read は VIEW_DEFINITION＋SELECT 相当、ReadWrite は ALTER/DROP/UPDATE/INSERT 相当</td><td class="src">20</td></tr>
+<tr><td class="no">E-3</td><td class="item">対応アイテム</td><td class="val">Lakehouse（Read/ReadWrite）、Azure Databricks ミラーカタログ・ミラーデータベース・ミラーカタログ（Read）</td><td class="note">それ以外のアイテムは非対応</td><td class="src">20</td></tr>
+<tr><td class="no">E-4</td><td class="item">ロール数の上限</td><td class="val">250／Fabric アイテム</td><td class="note">Azure サポートへの申請で 1,000 まで拡張可能</td><td class="src">20</td></tr>
+<tr><td class="no">E-5</td><td class="item">1 ロールのメンバー数</td><td class="val">500 ユーザーまたはユーザーグループ</td><td class="note">-</td><td class="src">20</td></tr>
+<tr><td class="no">E-6</td><td class="item">1 ロールの権限数</td><td class="val">500</td><td class="note">-</td><td class="src">20</td></tr>
+<tr><td class="no">E-7</td><td class="item">ロール定義変更の反映時間</td><td class="val">約 5 分</td><td class="note">-</td><td class="src">20</td></tr>
+<tr><td class="no">E-8</td><td class="item">グループ変更の反映時間</td><td class="val">約 1 時間（エンジンのキャッシュでさらに 1 時間）</td><td class="note">-</td><td class="src">20</td></tr>
+<tr><td class="no">E-9</td><td class="item">既定ロール（Lakehouse）</td><td class="val">DefaultReader（Read）／ReadAll 権限を持つ全ユーザー</td><td class="note">削除・編集してアクセスを外すことが可能</td><td class="src">19, 20</td></tr>
+<tr><td class="no">E-10</td><td class="item">ReadWrite の適用対象</td><td class="val">Read 権限のユーザー（Viewer 等）のみ有効</td><td class="note">Admin / Member / Contributor に付与しても効果なし</td><td class="src">20</td></tr>
+<tr><td class="no">E-11</td><td class="item">ReadWrite と RLS/CLS</td><td class="val">併用不可</td><td class="note">ReadWrite を付与したロールに RLS/CLS 制約は含められない</td><td class="src">20</td></tr>
+<tr><td class="no">E-12</td><td class="item">ロール内の評価</td><td class="val">OLS ∩ RLS ∩ CLS（積集合）</td><td class="note">-</td><td class="src">20</td></tr>
+<tr><td class="no">E-13</td><td class="item">ロール間の評価</td><td class="val">和集合（最小制限モデル）</td><td class="note">同一テーブルの RLS 述語は OR 結合</td><td class="src">20</td></tr>
+<tr><td class="no">E-14</td><td class="item">SQL 分析エンドポイントの CLS</td><td class="val">拒否優先（許可リストの積集合）</td><td class="note">いずれかのロールが列を隠すとブロックされる</td><td class="src">20</td></tr>
+<tr><td class="no">E-15</td><td class="item">ショートカットの実効アクセス</td><td class="val">(ショートカット側ロールの和) ∩ (推論されたターゲット側ロールの和)</td><td class="note">ターゲット側の制限が上書きされない仕組み</td><td class="src">20</td></tr>
+<tr><td class="no">E-16</td><td class="item">テーブルとみなされる条件</td><td class="val">Tables/ 配下、<code>_delta_log</code> と JSON メタデータあり、子ショートカットなし</td><td class="note">RLS/CLS 設定時に条件を満たさないとアクセス拒否</td><td class="src">20</td></tr>
+<tr><td class="no">E-17</td><td class="item">フォルダー権限の継承</td><td class="val">下位へ継承。上位はトラバース・一覧のみ可能</td><td class="note">兄弟のファイル・フォルダーは見えない</td><td class="src">20</td></tr>
+<tr><td class="no">E-18</td><td class="item">B2B ゲストの要件</td><td class="val">Entra External ID で「ゲストはメンバーと同じアクセス（最も包括的）」に設定</td><td class="note">-</td><td class="src">20</td></tr>
+<tr><td class="no">E-19</td><td class="item">配布リストの扱い</td><td class="val">SQL 分析エンドポイントがメンバーを解決できない</td><td class="note">Direct Lake on SQL も同様。ロールに配布リストを使わない</td><td class="src">20</td></tr>
+<tr><td class="no">E-20</td><td class="item">Spark からの利用要件</td><td class="val">環境 3.5 以上かつ Fabric ランタイム 1.3</td><td class="note">-</td><td class="src">20</td></tr>
+<tr><td class="no">E-21</td><td class="item">データプレビューの制限</td><td class="val">スキーマ非対応 Lakehouse では RLS/CLS 保護テーブルのプレビュー不可</td><td class="note">スキーマ対応 Lakehouse を推奨</td><td class="src">20</td></tr>
+<tr><td class="no">E-22</td><td class="item">サードパーティエンジンでの適用</td><td class="val">承認済みエンジンとして登録（プレビュー）</td><td class="note">OneLake API でポリシー定義と実効アクセスを取得し、クエリ時に適用</td><td class="src">19</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="F">
+<h2>F. Lakehouse・Delta Lake（18項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">F-1</td><td class="item">トップレベルフォルダー</td><td class="val">Tables（マネージド Delta）／Files（非構造化・非 Delta）</td><td class="note">-</td><td class="src">21</td></tr>
+<tr><td class="no">F-2</td><td class="item">自動テーブル検出</td><td class="val">Tables に配置したファイルを検証・登録（現時点では Delta のみ）</td><td class="note">列名・型・圧縮・パーティションを自動抽出</td><td class="src">21</td></tr>
+<tr><td class="no">F-3</td><td class="item">スキーマ非対応 Lakehouse のメタデータ上限</td><td class="val">10 GB</td><td class="note">超過するとモデルの公開・更新が失敗する</td><td class="src">21</td></tr>
+<tr><td class="no">F-4</td><td class="item">SQL 分析エンドポイント</td><td class="val">読み取り専用、Delta テーブルのみ表示</td><td class="note">Parquet・CSV はクエリ不可。ビュー・TVF・ストアドプロシージャは作成可</td><td class="src">21, 27</td></tr>
+<tr><td class="no">F-5</td><td class="item">既定セマンティックモデルの自動作成</td><td class="val">2025 年 9 月 5 日以降は作成されない</td><td class="note">既存分は 2025 年 11 月 30 日までに独立モデルへ分離</td><td class="src">21</td></tr>
+<tr><td class="no">F-6</td><td class="item">複数テーブルトランザクション</td><td class="val">Lakehouse は非対応（Warehouse は対応）</td><td class="note">-</td><td class="src">21</td></tr>
+<tr><td class="no">F-7</td><td class="item">V-Order</td><td class="val">全 Fabric エンジンが既定で V-Order 済み Parquet を書き込む</td><td class="note">読み取り性能を高める書き込み最適化</td><td class="src">24</td></tr>
+<tr><td class="no">F-8</td><td class="item">組み込みクエリ最適化</td><td class="val">約 100 種類</td><td class="note">パーティションキャッシュ、スカラーサブクエリのプロジェクション化など</td><td class="src">24</td></tr>
+<tr><td class="no">F-9</td><td class="item">Delta プロトコル昇格</td><td class="val">不可逆</td><td class="note"><code>delta.upgradeTableProtocol()</code>。前方互換性を失う</td><td class="src">24</td></tr>
+<tr><td class="no">F-10</td><td class="item">Analyze data with メニュー</td><td class="val">SQL 分析エンドポイント／Eventhouse エンドポイント／ノートブック</td><td class="note">Eventhouse エンドポイントは OneLake availability とスキーマ同期が有効な場合のみ表示</td><td class="src">21, 27, 38</td></tr>
+<tr><td class="no">F-11</td><td class="item">Spark SQL クエリエクスプローラー</td><td class="val">IntelliSense、動的タブ、クロススキーマ／クロス Lakehouse クエリ、インラインチャート、ビュー作成</td><td class="note">-</td><td class="src">21</td></tr>
+<tr><td class="no">F-12</td><td class="item">取り込み手段</td><td class="val">ノートブック、パイプライン、Dataflow Gen2、Spark ジョブ定義、ショートカット</td><td class="note">-</td><td class="src">21</td></tr>
+<tr><td class="no">F-13</td><td class="item">Lakehouse の Git 統合</td><td class="val">対応</td><td class="note">デプロイパイプラインにも対応</td><td class="src">54, 55</td></tr>
+<tr><td class="no">F-14</td><td class="item">マテリアライズドレイクビュー</td><td class="val">スケジュール実行に対応。Spark メモリ最適化 CU で課金</td><td class="note">オンデマンド／スケジュール／イベント駆動更新（プレビュー）</td><td class="src">5, 59</td></tr>
+<tr><td class="no">F-15</td><td class="item">ショートカット変換</td><td class="val">Lakehouse で作成、Spark メモリ最適化 CU で課金</td><td class="note">形式変換や PII 除去などの自動変換</td><td class="src">5, 15</td></tr>
+<tr><td class="no">F-16</td><td class="item">Lakehouse 操作の課金分類</td><td class="val">バックグラウンド（Spark メモリ最適化 CU）</td><td class="note">テーブルプレビュー、Load to Table、各種ノートブック実行を含む</td><td class="src">5</td></tr>
+<tr><td class="no">F-17</td><td class="item">Delta の大文字小文字</td><td class="val">区別しない（Dataflow Gen2 で重複列エラー）</td><td class="note"><code>MyColumn</code> と <code>mycolumn</code> は衝突する</td><td class="src">34</td></tr>
+<tr><td class="no">F-18</td><td class="item">Iceberg 相互運用</td><td class="val">メタデータ仮想化で Iceberg ⇔ Delta の相互読み取り</td><td class="note">Snowflake など Iceberg 対応サービスから Delta を読み取れる</td><td class="src">15</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="G">
+<h2>G. Apache Spark（42項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">G-1</td><td class="item">Runtime 2.0 の構成</td><td class="val">Spark 4.1／Delta 4.2／Python 3.13／Java 21／Scala 2.13.16／Mariner 3.0</td><td class="note">GA。本番ワークロードでの利用が推奨</td><td class="src">24</td></tr>
+<tr><td class="no">G-2</td><td class="item">Runtime 1.3 の構成</td><td class="val">Spark 3.5(.5)／Delta 3.2／Python 3.11／Java 11／Scala 2.12.17／Mariner 2.0／R 4.4.1</td><td class="note">EOSA（サポート終了告知済み）</td><td class="src">24, 25</td></tr>
+<tr><td class="no">G-3</td><td class="item">新規ワークスペースの既定ランタイム</td><td class="val">Runtime 1.3</td><td class="note">GA 最新は 2.0 であるため注意</td><td class="src">24</td></tr>
+<tr><td class="no">G-4</td><td class="item">Runtime 1.3 のサポート終了日</td><td class="val"><span class="unconfirmed">未確認</span></td><td class="note">「EOSA 段階」の記載のみ</td><td class="src">24, 25</td></tr>
+<tr><td class="no">G-5</td><td class="item">Runtime 2.0 の R バージョン</td><td class="val"><span class="unconfirmed">未確認</span></td><td class="note">比較表に記載なし</td><td class="src">24</td></tr>
+<tr><td class="no">G-6</td><td class="item">EventHubConnector</td><td class="val">Runtime 1.3 で非推奨、将来のランタイムから削除予定</td><td class="note">Kafka Spark Connector への移行が推奨</td><td class="src">25</td></tr>
+<tr><td class="no">G-7</td><td class="item">ランタイム変更の API</td><td class="val">Spark Workspace Settings REST API の <code>environment.runtimeVersion</code></td><td class="note">トップレベルではなく入れ子フィールド</td><td class="src">24</td></tr>
+<tr><td class="no">G-8</td><td class="item">ランタイム変更の適用</td><td class="val">次のセッション／ジョブから適用</td><td class="note">実行中のセッションは継続</td><td class="src">24</td></tr>
+<tr><td class="no">G-9</td><td class="item">ランタイム変更とライブラリ</td><td class="val">Python/R 版が同じなら動作。JAR は動作しない可能性が高い</td><td class="note">競合時はビルド失敗しエラーログに競合ライブラリが出る</td><td class="src">24</td></tr>
+<tr><td class="no">G-10</td><td class="item">ネイティブ実行エンジンの性能</td><td class="val">最大 6 倍（TPC-DS SF1000、Delta）、約 83% の計算コスト削減</td><td class="note">Gluten + Velox による C++ ベクトル実行</td><td class="src">24</td></tr>
+<tr><td class="no">G-11</td><td class="item">ネイティブ実行の切替</td><td class="val"><code>spark.native.enabled</code>／環境設定の Acceleration タブ</td><td class="note">非対応演算子は JVM Spark に自動フォールバック</td><td class="src">24, 25</td></tr>
+<tr><td class="no">G-12</td><td class="item">ノードサイズ Small</td><td class="val">4 vCore／32 GB</td><td class="note">-</td><td class="src">22</td></tr>
+<tr><td class="no">G-13</td><td class="item">ノードサイズ Medium</td><td class="val">8 vCore／64 GB</td><td class="note">スタータープールで使用される唯一のサイズ</td><td class="src">22</td></tr>
+<tr><td class="no">G-14</td><td class="item">ノードサイズ Large</td><td class="val">16 vCore／128 GB</td><td class="note">-</td><td class="src">22</td></tr>
+<tr><td class="no">G-15</td><td class="item">ノードサイズ X-Large</td><td class="val">32 vCore／256 GB</td><td class="note">非試用 SKU のみ</td><td class="src">22</td></tr>
+<tr><td class="no">G-16</td><td class="item">ノードサイズ XX-Large</td><td class="val">64 vCore／512 GB</td><td class="note">非試用 SKU のみ</td><td class="src">22</td></tr>
+<tr><td class="no">G-17</td><td class="item">ノードとエグゼキューターの比率</td><td class="val">常に 1:1</td><td class="note">1 ノードがドライバー。単一ノード構成では両者のリソースが半分ずつ</td><td class="src">22</td></tr>
+<tr><td class="no">G-18</td><td class="item">スタータープールの起動時間</td><td class="val">5〜10 秒（ライブラリ・カスタム設定なし）</td><td class="note">ベストエフォート。容量が確保できない場合は通常起動</td><td class="src">22</td></tr>
+<tr><td class="no">G-19</td><td class="item">オンデマンド起動の時間</td><td class="val">2〜5 分</td><td class="note">Medium 以外のノードサイズ、リージョン高負荷、Private Link／マネージド VNet 時</td><td class="src">22</td></tr>
+<tr><td class="no">G-20</td><td class="item">ライブラリ個別化の追加時間</td><td class="val">Quick モード 30 秒〜5 分／Full モード 1〜3 分</td><td class="note">Full モード＋カスタムライブプールなら約 5 秒</td><td class="src">22</td></tr>
+<tr><td class="no">G-21</td><td class="item">カスタムプールの起動時間</td><td class="val">約 3 分</td><td class="note">Azure からノードを取得するため</td><td class="src">22</td></tr>
+<tr><td class="no">G-22</td><td class="item">カスタムライブプール</td><td class="val">アクティブウィンドウ内は約 5 秒で開始</td><td class="note">スケジュール実行など遅延に敏感なワークロード向け</td><td class="src">22</td></tr>
+<tr><td class="no">G-23</td><td class="item">セッション有効期限（既定）</td><td class="val">20 分</td><td class="note">変更可能</td><td class="src">22</td></tr>
+<tr><td class="no">G-24</td><td class="item">プール解放までの時間</td><td class="val">セッション失効後 2 分</td><td class="note">-</td><td class="src">22</td></tr>
+<tr><td class="no">G-25</td><td class="item">課金対象時間</td><td class="val">セッションがアクティブな時間のみ</td><td class="note">アイドル、クラスター取得、コンテキスト初期化、解放は非課金</td><td class="src">22</td></tr>
+<tr><td class="no">G-26</td><td class="item">バースト倍率</td><td class="val">3 倍（F8 以上）</td><td class="note">F2 は 4→20、F4 は 8→24 と 3 倍を超える</td><td class="src">22, 23</td></tr>
+<tr><td class="no">G-27</td><td class="item">F2 の Spark VCore</td><td class="val">4（バースト込み 20）／キュー 4</td><td class="note">-</td><td class="src">23</td></tr>
+<tr><td class="no">G-28</td><td class="item">F4 の Spark VCore</td><td class="val">8（バースト込み 24）／キュー 4</td><td class="note">-</td><td class="src">23</td></tr>
+<tr><td class="no">G-29</td><td class="item">F8 の Spark VCore</td><td class="val">16（バースト込み 48）／キュー 8</td><td class="note">-</td><td class="src">23</td></tr>
+<tr><td class="no">G-30</td><td class="item">F16 の Spark VCore</td><td class="val">32（バースト込み 96）／キュー 16</td><td class="note">-</td><td class="src">23</td></tr>
+<tr><td class="no">G-31</td><td class="item">F32 の Spark VCore</td><td class="val">64（バースト込み 192）／キュー 32</td><td class="note">-</td><td class="src">23</td></tr>
+<tr><td class="no">G-32</td><td class="item">F64 の Spark VCore</td><td class="val">128（バースト込み 384）／キュー 64</td><td class="note">Medium 48 ノード = 384 VCore</td><td class="src">22, 23</td></tr>
+<tr><td class="no">G-33</td><td class="item">F128〜F8192 の Spark VCore</td><td class="val">256/768、512/1,536、1,024/3,072、2,048/6,144、4,096/12,288、8,192/24,576、16,384/49,152</td><td class="note">F128・F256・F512・F1024・F2048・F4096・F8192 の順。キュー上限は CU 数と同値</td><td class="src">23</td></tr>
+<tr><td class="no">G-34</td><td class="item">試用容量の Spark VCore</td><td class="val">128（バースト込みも 128）／キュー利用不可</td><td class="note">FTL4 は 8（バースト込み 16）／キュー 16</td><td class="src">23</td></tr>
+<tr><td class="no">G-35</td><td class="item">F64 のカスタムプール最大ノード数</td><td class="val">Small 96／Medium 48／Large 24／X-Large 12／XX-Large 6</td><td class="note">バースト込み 384 VCore を各ノードサイズで割った値</td><td class="src">22</td></tr>
+<tr><td class="no">G-36</td><td class="item">キューの方式</td><td class="val">FIFO、容量が空くと自動再試行</td><td class="note">対話型ノートブックとノートブック公開 API 経由のジョブはキュー対象外</td><td class="src">23</td></tr>
+<tr><td class="no">G-37</td><td class="item">キューの有効期限</td><td class="val">投入から 24 時間</td><td class="note">超過分は削除され手動再投入が必要</td><td class="src">23</td></tr>
+<tr><td class="no">G-38</td><td class="item">スロットリング状態でのジョブ</td><td class="val">キューイングされず拒否される</td><td class="note">-</td><td class="src">23</td></tr>
+<tr><td class="no">G-39</td><td class="item">容量超過時のエラー</td><td class="val"><code>[TooManyRequestsForCapacity] HTTP Response code 430</code></td><td class="note">Monitoring hub でジョブをキャンセルするか SKU を拡大</td><td class="src">23</td></tr>
+<tr><td class="no">G-40</td><td class="item">ジョブレベルバーストの無効化</td><td class="val">管理ポータル &gt; 容量の設定 &gt; Data Engineering/Science settings &gt; Open Spark Compute</td><td class="note">無効時は F64 で 128 VCore に制限され、他ジョブの余地を確保</td><td class="src">23</td></tr>
+<tr><td class="no">G-41</td><td class="item">カスタムプール作成の権限</td><td class="val">ワークスペース Admin ＋ 容量管理者によるサイズ設定権限の付与</td><td class="note">-</td><td class="src">22</td></tr>
+<tr><td class="no">G-42</td><td class="item">エグゼキューターの自動縮退</td><td class="val"><code>spark.yarn.executor.decommission.enabled</code> は既定 true</td><td class="note">縮退を緩やかにするには false に設定</td><td class="src">22</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="H">
+<h2>H. Data Warehouse（38項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">H-1</td><td class="item">アイテム種別</td><td class="val">Warehouse／SQL 分析エンドポイント</td><td class="note">Warehouse は DDL/DML 可、SQL 分析エンドポイントは読み取り専用</td><td class="src">27</td></tr>
+<tr><td class="no">H-2</td><td class="item">ストレージ形式</td><td class="val">Delta（Parquet ＋ トランザクションログ）</td><td class="note">OneLake Files へ自動複製され外部からアクセス可能</td><td class="src">27</td></tr>
+<tr><td class="no">H-3</td><td class="item">トランザクション</td><td class="val">複数テーブルにまたがる完全な ACID</td><td class="note">Lakehouse は非対応</td><td class="src">21, 27</td></tr>
+<tr><td class="no">H-4</td><td class="item">取り込み方法</td><td class="val">COPY INTO、パイプライン、Dataflow、CTAS、INSERT..SELECT、SELECT INTO、Spark からの直接書き込み</td><td class="note">-</td><td class="src">27</td></tr>
+<tr><td class="no">H-5</td><td class="item">クロスデータベースクエリ</td><td class="val">3 部構成名で Warehouse・ミラー DB・Lakehouse SQL エンドポイントを結合可能</td><td class="note">-</td><td class="src">27, 33</td></tr>
+<tr><td class="no">H-6</td><td class="item">クロスリージョン接続</td><td class="val"><strong>非対応</strong></td><td class="note">ソースとターゲットが同一リージョンである必要がある</td><td class="src">28</td></tr>
+<tr><td class="no">H-7</td><td class="item">T-SQL サーフェス</td><td class="val">SQL Server の全ステートメントには非対応</td><td class="note">tsql-surface-area に一覧</td><td class="src">28</td></tr>
+<tr><td class="no">H-8</td><td class="item">サポートされる厳密数値型</td><td class="val">bit、smallint、int、bigint、decimal/numeric</td><td class="note">tinyint は非対応（smallint を使用）</td><td class="src">29</td></tr>
+<tr><td class="no">H-9</td><td class="item">サポートされる近似数値型</td><td class="val">float、real</td><td class="note">-</td><td class="src">29</td></tr>
+<tr><td class="no">H-10</td><td class="item">サポートされる日付時刻型</td><td class="val">date、time、datetime2</td><td class="note">秒の小数部は 6 桁まで</td><td class="src">29</td></tr>
+<tr><td class="no">H-11</td><td class="item">文字列型</td><td class="val">char、varchar</td><td class="note"><strong>nchar / nvarchar は非対応</strong>（Parquet に Unicode 型がないため）</td><td class="src">29</td></tr>
+<tr><td class="no">H-12</td><td class="item">varchar(max) の上限</td><td class="val">16 MB</td><td class="note">SQL 分析エンドポイントも同じ</td><td class="src">29</td></tr>
+<tr><td class="no">H-13</td><td class="item">varbinary(max) の上限</td><td class="val">16 MB</td><td class="note">-</td><td class="src">29</td></tr>
+<tr><td class="no">H-14</td><td class="item">uniqueidentifier</td><td class="val">Warehouse では格納・読み取り可、SQL 分析エンドポイントでは読み取り不可</td><td class="note">バイナリとして格納されるため、クロス結合が期待どおりに動作しない</td><td class="src">29</td></tr>
+<tr><td class="no">H-15</td><td class="item">非対応データ型</td><td class="val">money/smallmoney、datetime/smalldatetime、datetimeoffset、nchar/nvarchar、text/ntext、image、tinyint、geography、geometry、json、xml、CLR UDT、Vector</td><td class="note">変数・パラメーター等のセッション内利用は可能</td><td class="src">29</td></tr>
+<tr><td class="no">H-16</td><td class="item">SQL 分析エンドポイントの文字列マッピング</td><td class="val">VARCHAR(n) n&lt;2000 → varchar(4n)、STRING/n≧2000 → varchar(8000)（ミラーは varchar(max)）</td><td class="note">照合順序 <code>Latin1_General_100_BIN2_UTF8</code></td><td class="src">29</td></tr>
+<tr><td class="no">H-17</td><td class="item">データ保持の既定</td><td class="val">30 暦日</td><td class="note">ウェアハウス作成時に自動開始</td><td class="src">30</td></tr>
+<tr><td class="no">H-18</td><td class="item">データ保持の設定範囲</td><td class="val">1〜120 日（整数日）</td><td class="note"><code>ALTER DATABASE ... SET</code> で設定</td><td class="src">30</td></tr>
+<tr><td class="no">H-19</td><td class="item">保持期間に依存する機能</td><td class="val">タイムトラベル、テーブルクローン、復元ポイント、Warehouse スナップショット</td><td class="note">-</td><td class="src">30</td></tr>
+<tr><td class="no">H-20</td><td class="item">システム生成の復元ポイント</td><td class="val">8 時間ごと</td><td class="note">保持期間中利用可能。期限切れで自動削除</td><td class="src">30</td></tr>
+<tr><td class="no">H-21</td><td class="item">保持期間の短縮</td><td class="val">データアクセスの観点で不可逆</td><td class="note">短縮後に延長しても除外分は復元できない</td><td class="src">30</td></tr>
+<tr><td class="no">H-22</td><td class="item">実際の遡及可能日</td><td class="val"><code>sys.databases.time_travel_retention_cutoff_date</code></td><td class="note">設定値ではなく実際に残っている最古日を示す</td><td class="src">30</td></tr>
+<tr><td class="no">H-23</td><td class="item">保持設定の対象</td><td class="val">Warehouse のみ</td><td class="note">Lakehouse の SQL 分析エンドポイントは非対象。テーブル単位設定も不可</td><td class="src">30</td></tr>
+<tr><td class="no">H-24</td><td class="item">保持ポリシー対象外のログ</td><td class="val">Query Insights、SQL 監査ログ</td><td class="note">別管理</td><td class="src">30</td></tr>
+<tr><td class="no">H-25</td><td class="item">削除アイテムの保持</td><td class="val">既定オン、最低 3 暦日を保証</td><td class="note">テナント設定「Item Recovery」で 3〜90 日に構成</td><td class="src">14, 30</td></tr>
+<tr><td class="no">H-26</td><td class="item">保持データの課金</td><td class="val">OneLake ストレージのみ（計算課金なし）</td><td class="note">クエリ・復元の実行時にのみ計算課金</td><td class="src">30</td></tr>
+<tr><td class="no">H-27</td><td class="item">容量一時停止中のクリーンアップ</td><td class="val">実行されず、再開後に追いつく</td><td class="note">保持期間は一時停止中も暦日で経過する</td><td class="src">30, 31</td></tr>
+<tr><td class="no">H-28</td><td class="item">一時停止中の新規要求</td><td class="val">エラー（SQL 24800／24802）</td><td class="note">ポータル操作（作成、データグリッド、モデルビュー、ビジュアルクエリ）も不可</td><td class="src">31</td></tr>
+<tr><td class="no">H-29</td><td class="item">一時停止時の実行中要求</td><td class="val">キャンセル。トランザクションはロールバック</td><td class="note">システムのバックグラウンドタスクもキャンセルされる</td><td class="src">31</td></tr>
+<tr><td class="no">H-30</td><td class="item">一時停止と課金</td><td class="val">計算メーターは停止、OneLake ストレージメーターは継続</td><td class="note">-</td><td class="src">31</td></tr>
+<tr><td class="no">H-31</td><td class="item">クエリアクセラレーションの CU 換算</td><td class="val">1 コア = 3.446 CU</td><td class="note">通常は 0.538 CU</td><td class="src">5</td></tr>
+<tr><td class="no">H-32</td><td class="item">Warehouse の操作種別</td><td class="val">バックグラウンド</td><td class="note">Warehouse Query／SQL Endpoint Query／Warehouse Snapshot Query</td><td class="src">5</td></tr>
+<tr><td class="no">H-33</td><td class="item">Private Link 下のビジュアルクエリ</td><td class="val">「Block Public Internet Access」有効時は動作しない</td><td class="note">TDS 接続（SSMS 等）は Private Link 経由で可能</td><td class="src">51</td></tr>
+<tr><td class="no">H-34</td><td class="item">Private Link 下のパイプライン連携</td><td class="val">Data Warehouse への／からのコピーは現時点で不可</td><td class="note">Lakehouse への取り込みは可能</td><td class="src">51</td></tr>
+<tr><td class="no">H-35</td><td class="item">Warehouse の Git 統合</td><td class="val">対応（CI/CD 2.0 は DacFx ベースでプレビュー）</td><td class="note">デプロイパイプラインにも対応</td><td class="src">54, 55, 59</td></tr>
+<tr><td class="no">H-36</td><td class="item">移行支援</td><td class="val">Fabric Migration Assistant for Data Warehouse</td><td class="note">Synapse 専用 SQL プール、SQL Server 等から</td><td class="src">27, 58</td></tr>
+<tr><td class="no">H-37</td><td class="item">IDENTITY 列</td><td class="val">IDENTITY_INSERT と再シード操作に対応（2026 年 8 月 GA）</td><td class="note">-</td><td class="src">59</td></tr>
+<tr><td class="no">H-38</td><td class="item">COPY INTO とワークスペース ID</td><td class="val">ワークスペース ID を使った OneLake／ADLS Gen2 からのロードに対応（2026 年 8 月 GA）</td><td class="note">-</td><td class="src">59</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="I">
+<h2>I. SQL database in Fabric（26項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">I-1</td><td class="item">基盤</td><td class="val">Azure SQL Database と同一コードベース</td><td class="note">最新安定版の SQL Database Engine</td><td class="src">32</td></tr>
+<tr><td class="no">I-2</td><td class="item">最大計算サイズ</td><td class="val">32 vCore</td><td class="note">1 CU = 0.383 SQL database vCore</td><td class="src">5, 32</td></tr>
+<tr><td class="no">I-3</td><td class="item">最大ストレージ</td><td class="val">4 TB</td><td class="note">-</td><td class="src">32</td></tr>
+<tr><td class="no">I-4</td><td class="item">tempdb の上限</td><td class="val">1,024 GB</td><td class="note">-</td><td class="src">32</td></tr>
+<tr><td class="no">I-5</td><td class="item">ログ書き込みスループット</td><td class="val">50 MB/s</td><td class="note">-</td><td class="src">32</td></tr>
+<tr><td class="no">I-6</td><td class="item">バックアップ</td><td class="val">ZRS 自動バックアップ、保持 7 日（既定有効）</td><td class="note">BACKUP コマンドは使用不可</td><td class="src">32</td></tr>
+<tr><td class="no">I-7</td><td class="item">ワークスペースあたりの DB 数</td><td class="val">150</td><td class="note">試用容量では 3</td><td class="src">12, 32</td></tr>
+<tr><td class="no">I-8</td><td class="item">スケーリング</td><td class="val">自動</td><td class="note">一時停止／再開も自動</td><td class="src">32</td></tr>
+<tr><td class="no">I-9</td><td class="item">ミラーリング</td><td class="val">対象テーブルで自動有効</td><td class="note">Azure SQL Database は手動有効化</td><td class="src">32, 33</td></tr>
+<tr><td class="no">I-10</td><td class="item">読み取りレプリカ</td><td class="val">読み取り専用の SQL 分析エンドポイント</td><td class="note">-</td><td class="src">32</td></tr>
+<tr><td class="no">I-11</td><td class="item">互換性レベル</td><td class="val">100〜170（既定 170）</td><td class="note">Azure SQL Database と同じ</td><td class="src">32</td></tr>
+<tr><td class="no">I-12</td><td class="item">既定の照合順序</td><td class="val"><code>SQL_Latin1_General_CP1_CI_AS</code></td><td class="note">REST API または Fabric CLI での作成時に指定可。作成後の変更不可（列単位は可）</td><td class="src">32</td></tr>
+<tr><td class="no">I-13</td><td class="item">復旧モデル</td><td class="val">完全復旧のみ</td><td class="note">一括インポートの最小ログ記録は非対応</td><td class="src">32</td></tr>
+<tr><td class="no">I-14</td><td class="item">DB 名の禁止文字</td><td class="val"><code>! [ ] &lt; &gt; * % &amp; : / ? # = @ ^ " ' ; ( )</code></td><td class="note">削除した DB と同名での再作成も不可</td><td class="src">32</td></tr>
+<tr><td class="no">I-15</td><td class="item">列名の禁止文字</td><td class="val">空白および <code>, ; { } ( ) \n \t =</code></td><td class="note">-</td><td class="src">32</td></tr>
+<tr><td class="no">I-16</td><td class="item">主キーに使えない型</td><td class="val">hierarchyid、sql_variant、timestamp</td><td class="note">-</td><td class="src">32</td></tr>
+<tr><td class="no">I-17</td><td class="item">作成できないテーブル</td><td class="val">インメモリ、Ledger、Ledger 履歴、Always Encrypted</td><td class="note">-</td><td class="src">32</td></tr>
+<tr><td class="no">I-18</td><td class="item">禁止される DDL</td><td class="val">Switch partition、パーティション圧縮</td><td class="note">-</td><td class="src">32</td></tr>
+<tr><td class="no">I-19</td><td class="item">クラスター化列ストアインデックス</td><td class="val">テーブル作成と同時、またはミラーリング停止中のみ作成可</td><td class="note">非クラスター化は制約なし</td><td class="src">32</td></tr>
+<tr><td class="no">I-20</td><td class="item">認証</td><td class="val">Microsoft Entra のみ（ログインは非対応）</td><td class="note">Entra プリンシパルを表すユーザーのみ</td><td class="src">32</td></tr>
+<tr><td class="no">I-21</td><td class="item">接続ポリシー</td><td class="val">Default 固定（変更不可）</td><td class="note">クライアントは 11000〜11999 番ポート、ゲートウェイは 1433 番の送信許可が必要</td><td class="src">32</td></tr>
+<tr><td class="no">I-22</td><td class="item">Private Link</td><td class="val">テナントレベルは可、<strong>ワークスペースレベルは非対応</strong></td><td class="note">-</td><td class="src">32</td></tr>
+<tr><td class="no">I-23</td><td class="item">非対応の主な機能</td><td class="val">EXECUTE AS、アプリケーションロール、サーバーレベルロール、CDC、Elastic query/jobs、Service Broker、SQL Server Agent、SQL Server 監査、geo レプリケーション、フェールオーバーグループ、geo 復元、長期保持、Elastic プール</td><td class="note">ジョブ実行は Data Factory パイプラインまたは Apache Airflow ジョブで代替</td><td class="src">32</td></tr>
+<tr><td class="no">I-24</td><td class="item">暗号化の記載不一致</td><td class="val">制限セクションでは CMK・TDE 非対応、機能比較表では TDE=Yes</td><td class="note"><span class="unconfirmed">要再確認</span>。実装前に最新ドキュメントで確認すること</td><td class="src">32</td></tr>
+<tr><td class="no">I-25</td><td class="item">ソース管理の制約</td><td class="val">照合順序・互換性レベルは対象外、<code>.sqlproj</code> の変更は保持されない</td><td class="note">既存データを維持したままオブジェクトを変更する</td><td class="src">32</td></tr>
+<tr><td class="no">I-26</td><td class="item">非対応ツール</td><td class="val">Azure CLI、Azure PowerShell、BICEP、SSDT、Database watcher、SCOM、DMS/DMA</td><td class="note">移行は Fabric Migration Assistant または SqlPackage＋Copy job</td><td class="src">32</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="J">
+<h2>J. Mirroring（22項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">J-1</td><td class="item">方式</td><td class="val">データベースミラーリング／メタデータミラーリング／オープンミラーリング</td><td class="note">-</td><td class="src">33</td></tr>
+<tr><td class="no">J-2</td><td class="item">データベースミラーリング対応ソース</td><td class="val">Azure Cosmos DB、Azure Database for PostgreSQL、Azure Database for MySQL（プレビュー）、Azure SQL Database、Azure SQL Managed Instance、Google BigQuery、Oracle、SAP、SharePoint List（プレビュー）、Snowflake、SQL Server、Fabric SQL database</td><td class="note">Google BigQuery は 2026 年 8 月に GA</td><td class="src">33, 59</td></tr>
+<tr><td class="no">J-3</td><td class="item">メタデータミラーリング対応ソース</td><td class="val">Azure Databricks、Dremio カタログ（プレビュー）</td><td class="note">ショートカットでその場参照</td><td class="src">33</td></tr>
+<tr><td class="no">J-4</td><td class="item">レプリケーション間隔</td><td class="val">最短 15 秒</td><td class="note">バックオフロジックで低活動時の負荷を抑制</td><td class="src">33</td></tr>
+<tr><td class="no">J-5</td><td class="item">遅延の変動要因</td><td class="val">ソース／宛先のリージョン、変更量・頻度、ネットワーク、オンプレミスゲートウェイの計算リソース</td><td class="note">-</td><td class="src">33</td></tr>
+<tr><td class="no">J-6</td><td class="item">無償ストレージ</td><td class="val">購入 CU 1 につき 1 TB</td><td class="note">F64 なら 64 TB</td><td class="src">33</td></tr>
+<tr><td class="no">J-7</td><td class="item">レプリケーション計算</td><td class="val">無償（容量を消費しない）</td><td class="note">OneLake への直接アクセスは通常の CU 消費</td><td class="src">33</td></tr>
+<tr><td class="no">J-8</td><td class="item">容量一時停止時の挙動</td><td class="val">レプリケーション停止、ストレージは課金</td><td class="note">稼働中の Fabric 容量が必要</td><td class="src">33</td></tr>
+<tr><td class="no">J-9</td><td class="item">保持期間（新規）</td><td class="val">1 日</td><td class="note">2025 年 6 月中旬以降にポータルから作成したミラー DB</td><td class="src">33</td></tr>
+<tr><td class="no">J-10</td><td class="item">保持期間（旧）</td><td class="val">7 日</td><td class="note">それ以前に作成したミラー DB</td><td class="src">33</td></tr>
+<tr><td class="no">J-11</td><td class="item">保持期間の変更</td><td class="val">設定 &gt; Delta table management、または API の <code>retentionInDays</code></td><td class="note">Delta のタイムトラベルに影響</td><td class="src">33</td></tr>
+<tr><td class="no">J-12</td><td class="item">自動メンテナンス</td><td class="val">Delta ログから参照されない古いファイルを自動 VACUUM</td><td class="note">-</td><td class="src">33</td></tr>
+<tr><td class="no">J-13</td><td class="item">作成されるアイテム</td><td class="val">レプリケーション処理と SQL 分析エンドポイント</td><td class="note">-</td><td class="src">33</td></tr>
+<tr><td class="no">J-14</td><td class="item">Private Link 対応ソース</td><td class="val">オープンミラーリング、Azure Cosmos DB、Azure SQL MI、SAP、SharePoint List、SQL Server 2025</td><td class="note">それ以外はパブリックアクセス遮断時に一時停止状態になる</td><td class="src">51</td></tr>
+<tr><td class="no">J-15</td><td class="item">オープンミラーリングの Private Link</td><td class="val">パブリッシャーが Private Link 経由で OneLake ランディングゾーンへ書き込む必要がある</td><td class="note">-</td><td class="src">51</td></tr>
+<tr><td class="no">J-16</td><td class="item">Direct Lake 連携</td><td class="val">対応（Direct Lake on OneLake／on SQL の双方）</td><td class="note">Delta 形式で OneLake に格納されるため</td><td class="src">33, 41</td></tr>
+<tr><td class="no">J-17</td><td class="item">クロステナント共有</td><td class="val">OneLake 外部データ共有で可能（受信側は読み取り専用ショートカット）</td><td class="note">Private Link 下ではクロステナント共有は非対応</td><td class="src">33, 51</td></tr>
+<tr><td class="no">J-18</td><td class="item">セキュリティ</td><td class="val">RLS、OLS、共有によるアクセス制御</td><td class="note">共有時は SQL 分析エンドポイントへのアクセスも付与される</td><td class="src">33</td></tr>
+<tr><td class="no">J-19</td><td class="item">OneLake セキュリティ対応</td><td class="val">ミラーデータベース／ミラーカタログは Read のみ</td><td class="note">DefaultReader ロールあり</td><td class="src">20</td></tr>
+<tr><td class="no">J-20</td><td class="item">Git 統合・デプロイパイプライン</td><td class="val">ミラーデータベースは対応（ミラー Snowflake はプレビュー）</td><td class="note">-</td><td class="src">54, 55</td></tr>
+<tr><td class="no">J-21</td><td class="item">ワークスペース監視</td><td class="val">ミラーデータベース実行ログを取得可能</td><td class="note">-</td><td class="src">56</td></tr>
+<tr><td class="no">J-22</td><td class="item">オープンミラーリングの仕組み</td><td class="val">ランディングゾーン URL に仕様どおり変更データを書き込むと自動マージ</td><td class="note">公開 API またはポータルから作成</td><td class="src">33</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="K">
+<h2>K. Data Factory（パイプライン・Dataflow Gen2・Copy job）（36項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">K-1</td><td class="item">ワークスペース内のパイプライン総数</td><td class="val">1,000（既定・最大とも）</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-2</td><td class="item">同時パイプライン実行数／ワークスペース</td><td class="val">10,000</td><td class="note">ワークスペース内の全パイプラインで共有</td><td class="src">34</td></tr>
+<tr><td class="no">K-3</td><td class="item">同時外部アクティビティ／ワークスペース</td><td class="val">100</td><td class="note">ストアドプロシージャ、Web、Web Hook など</td><td class="src">34</td></tr>
+<tr><td class="no">K-4</td><td class="item">同時 Lookup/GetMetadata/Delete／ワークスペース</td><td class="val">100</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-5</td><td class="item">同時オーサリング操作／ワークスペース</td><td class="val">50</td><td class="note">接続テスト、フォルダー・テーブル一覧、データプレビュー等</td><td class="src">34</td></tr>
+<tr><td class="no">K-6</td><td class="item">1 パイプラインのアクティビティ数</td><td class="val">120（コンテナー内部を含む）</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-7</td><td class="item">1 パイプラインのパラメーター数</td><td class="val">50</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-8</td><td class="item">1 パイプラインのスケジュール数</td><td class="val">20</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-9</td><td class="item">ForEach のアイテム数</td><td class="val">100,000</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-10</td><td class="item">ForEach の並列度</td><td class="val">既定 20／最大 50</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-11</td><td class="item">Lookup アクティビティのアイテム数</td><td class="val">5,000</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-12</td><td class="item">1 パイプラインのキュー済み実行数</td><td class="val">100</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-13</td><td class="item">式の文字数</td><td class="val">8,192</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-14</td><td class="item">アクティビティ実行の最大タイムアウト</td><td class="val">24 時間</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-15</td><td class="item">パイプラインオブジェクトのサイズ</td><td class="val">200 KB</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-16</td><td class="item">アクティビティ実行のペイロード</td><td class="val">896 KB</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-17</td><td class="item">インテリジェントスループット最適化／Copy 実行</td><td class="val">既定 Auto／最大 256</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-18</td><td class="item">同時スループット最適化／ワークスペース</td><td class="val">400（Copy job と共有）</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-19</td><td class="item">メタデータエンティティサイズ</td><td class="val">2 GB</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-20</td><td class="item">タンブリングウィンドウ</td><td class="val">間隔ベースのスケジュールで部分実装。<strong>バックフィルは未対応</strong></td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-21</td><td class="item">KQL データベースの制約</td><td class="val">GetMetaData／Script アクティビティのソースにできない</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-22</td><td class="item">認証の同期</td><td class="val">バックグラウンド同期なし</td><td class="note">Entra ID のパスワード変更後はパイプラインを微修正して保存し、トークンを再取得させる</td><td class="src">34</td></tr>
+<tr><td class="no">K-23</td><td class="item">Dataflow Gen2 のクエリ数上限</td><td class="val">50（ステージング有効または宛先設定済みのクエリ）</td><td class="note">書き込みを伴わないクエリ（関数・ヘルパー・中間変換）は対象外</td><td class="src">34</td></tr>
+<tr><td class="no">K-24</td><td class="item">公開・検証の時間制限</td><td class="val">クエリあたり 10 分</td><td class="note">超過する場合はクエリの簡素化・分割が必要</td><td class="src">34</td></tr>
+<tr><td class="no">K-25</td><td class="item">Lakehouse 宛先の制約</td><td class="val">列名・テーブル名に空白・特殊文字は不可。Duration 型と Binary 型は非対応</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-26</td><td class="item">列の NULL 許容</td><td class="val">宛先の全列が既定で NULL 許容</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-27</td><td class="item">ゲートウェイのバージョン要件</td><td class="val">サポート対象（最低でも直近 6 リリース）</td><td class="note">-</td><td class="src">34</td></tr>
+<tr><td class="no">K-28</td><td class="item">OAuth2 認証の更新時間</td><td class="val">1 時間を超える更新は失敗</td><td class="note">VNet／オンプレミス両ゲートウェイ共通。エラーは InvalidConnectionCredentials / AccessUnauthorized</td><td class="src">34</td></tr>
+<tr><td class="no">K-29</td><td class="item">ステージングアイテムの再認証</td><td class="val">90 日以上アクセスがないと再認証が必要</td><td class="note">同一ワークスペースに新しい Dataflow Gen2 を作成して対応</td><td class="src">34</td></tr>
+<tr><td class="no">K-30</td><td class="item">ステージング Lakehouse</td><td class="val">共有ワークスペースでは非表示、My Workspace では表示</td><td class="note"><strong>変更・改名・削除は禁止</strong></td><td class="src">34</td></tr>
+<tr><td class="no">K-31</td><td class="item">Dataflow 消費の権限</td><td class="val">Admin / Member / Contributor（Viewer 不可）</td><td class="note">Dataflow コネクタで参照する場合</td><td class="src">34</td></tr>
+<tr><td class="no">K-32</td><td class="item">ゲストユーザー</td><td class="val">テナントのデータソース・宛先に接続不可</td><td class="note">ネイティブユーザーを使用する</td><td class="src">34</td></tr>
+<tr><td class="no">K-33</td><td class="item">Private Endpoint を持つストレージ</td><td class="val">Power Query Online／Dataflow Gen2（ゲートウェイなし）から公開エンドポイントに接続不可</td><td class="note">VNet または オンプレミスゲートウェイを使用</td><td class="src">34</td></tr>
+<tr><td class="no">K-34</td><td class="item">Copy job のスループット最適化</td><td class="val">テーブル／オブジェクトあたり 既定 Auto／最大 256、ワークスペース同時 400</td><td class="note">パイプラインと共有</td><td class="src">34</td></tr>
+<tr><td class="no">K-35</td><td class="item">コネクタ数</td><td class="val">200 以上</td><td class="note">オンプレミス・クラウド両対応。Power Query ベース</td><td class="src">11</td></tr>
+<tr><td class="no">K-36</td><td class="item">Dataflow Gen1 → Gen2</td><td class="val">アップグレードウィザード（プレビュー）で ID・スケジュールを保持したまま移行可能</td><td class="note">従来は Gen1 から Gen2 へのアップグレード不可とされていた</td><td class="src">13, 58, 59</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="L">
+<h2>L. Real-Time Intelligence（32項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">L-1</td><td class="item">Eventstream の最小 SKU</td><td class="val">F4（4 容量ユニット）以上</td><td class="note">公式に明記</td><td class="src">37</td></tr>
+<tr><td class="no">L-2</td><td class="item">Eventstream の最大メッセージサイズ</td><td class="val">1 MB</td><td class="note">-</td><td class="src">37</td></tr>
+<tr><td class="no">L-3</td><td class="item">Eventstream の最大保持期間</td><td class="val">90 日</td><td class="note">既定ストリームのデータトラフィック課金には 24 時間保持が含まれる</td><td class="src">5, 37</td></tr>
+<tr><td class="no">L-4</td><td class="item">Eventstream の配信保証</td><td class="val">At least once</td><td class="note">-</td><td class="src">37</td></tr>
+<tr><td class="no">L-5</td><td class="item">Kafka エンドポイント</td><td class="val">対応（Event Hubs 名前空間を自動作成）</td><td class="note">Kafka プロトコルで送受信可能</td><td class="src">37</td></tr>
+<tr><td class="no">L-6</td><td class="item">Eventstream の変換</td><td class="val">Filter、Manage fields、Aggregate、Group by、Union、Expand、Join</td><td class="note">SQL 演算子（プレビュー）によるコードファースト処理も可能</td><td class="src">37</td></tr>
+<tr><td class="no">L-7</td><td class="item">Eventstream の宛先</td><td class="val">カスタムエンドポイント、Eventhouse、Lakehouse、Spark ノートブック（プレビュー）、派生ストリーム、Activator</td><td class="note">複数宛先を同時接続可能</td><td class="src">37</td></tr>
+<tr><td class="no">L-8</td><td class="item">DeltaFlow の対応ソース</td><td class="val">Azure SQL DB CDC、Azure SQL MI CDC、SQL Server on VM CDC、PostgreSQL CDC</td><td class="note">プレビュー。CDC を分析可能な形へ変換し、スキーマ自動登録・宛先テーブル自動管理</td><td class="src">37</td></tr>
+<tr><td class="no">L-9</td><td class="item">Eventstream の一時停止／再開</td><td class="val">派生ストリームで対応</td><td class="note">他の入出力に影響せず処理を停止できる</td><td class="src">37</td></tr>
+<tr><td class="no">L-10</td><td class="item">Eventhouse の計算利用可能時間</td><td class="val">5〜10 秒</td><td class="note">自動スケール</td><td class="src">39</td></tr>
+<tr><td class="no">L-11</td><td class="item">Capacity Planner のスケジュール</td><td class="val">7 日間の繰り返し、60 分ブロック</td><td class="note">ブロックごとに最小容量を設定（オートスケールは維持）</td><td class="src">38, 39</td></tr>
+<tr><td class="no">L-12</td><td class="item">最小容量の既定値</td><td class="val">2 CU</td><td class="note">最小値を設定しない場合</td><td class="src">38</td></tr>
+<tr><td class="no">L-13</td><td class="item">Capacity Planner とキャッシュ課金</td><td class="val">有効時は OneLake Cache Storage が課金されない</td><td class="note">容量料金に含まれる</td><td class="src">39</td></tr>
+<tr><td class="no">L-14</td><td class="item">Eventhouse UpTime の算出</td><td class="val">アクティブ秒数 × 仮想コア数</td><td class="note">4 仮想コア × 30 秒 = 120 CU 秒</td><td class="src">39</td></tr>
+<tr><td class="no">L-15</td><td class="item">KQL DB の UpTime 計上先</td><td class="val">Eventhouse のサブアイテムの場合は Eventhouse 側に計上</td><td class="note">データベース単体では表示されない</td><td class="src">39</td></tr>
+<tr><td class="no">L-16</td><td class="item">ストレージ階層（Eventhouse）</td><td class="val">OneLake Cache Storage（キャッシュポリシー）／OneLake Standard Storage（保持ポリシー）</td><td class="note">それぞれ ADLS プレミアム／ホット相当</td><td class="src">39</td></tr>
+<tr><td class="no">L-17</td><td class="item">Eventhouse のスロットリング段階</td><td class="val">Proactive（クエリ抑制）／Reactive（取り込み・クエリ停止、データ損失なし）／Extreme reactive（データ損失の可能性）</td><td class="note">-</td><td class="src">39</td></tr>
+<tr><td class="no">L-18</td><td class="item">Eventhouse の構成</td><td class="val">1 ワークスペースに複数 Eventhouse、1 Eventhouse に複数 KQL DB、1 DB に複数テーブル</td><td class="note">容量とリソースを共有</td><td class="src">13, 38</td></tr>
+<tr><td class="no">L-19</td><td class="item">OneLake availability</td><td class="val">データベース単位・テーブル単位で有効化</td><td class="note">Delta 形式で OneLake に公開。Direct Lake on OneLake の前提</td><td class="src">38, 41</td></tr>
+<tr><td class="no">L-20</td><td class="item">データベースショートカットの共有単位</td><td class="val">全サブアイテム、または個別選択（テーブル／ショートカットテーブル／マテリアライズドビュー／関数）</td><td class="note">非共有サブアイテムの名前は消費側から見えない</td><td class="src">16</td></tr>
+<tr><td class="no">L-21</td><td class="item">自動スキーマ同期（DB ショートカット）</td><td class="val">全サブアイテムを含めた場合のみ有効</td><td class="note">個別選択時は適用されない</td><td class="src">16</td></tr>
+<tr><td class="no">L-22</td><td class="item">自動スキーマ同期（テーブル）</td><td class="val">既定で有効。<code>AutoUpdateSchema=false</code> で無効化</td><td class="note">列の追加・削除・改名・型変更</td><td class="src">16</td></tr>
+<tr><td class="no">L-23</td><td class="item">Activator のルール評価遅延</td><td class="val">ストリーミングのステートレスルールはサブ秒</td><td class="note">集計を伴う場合はルックバック期間と遅延許容度に依存</td><td class="src">40</td></tr>
+<tr><td class="no">L-24</td><td class="item">Activator のルール種別</td><td class="val">ステートレス／ステートフル（BECOMES、DECREASES、INCREASES、EXIT RANGE、ハートビート）</td><td class="note">状態遷移時のみ発火し、連続発火を抑制</td><td class="src">40</td></tr>
+<tr><td class="no">L-25</td><td class="item">Activator のアクション</td><td class="val">パイプライン、ノートブック、Spark ジョブ定義、Dataflow、User Data Functions、Copy job、ビジネスイベント発行（プレビュー）、Power Automate、Teams、メール</td><td class="note">アクション完了を待たずに監視を継続</td><td class="src">40</td></tr>
+<tr><td class="no">L-26</td><td class="item">Activator の SQL クエリルール</td><td class="val">Fabric Data Warehouse の SQL クエリ結果に基づくルール（プレビュー）</td><td class="note">スケジュール評価。ストリーミングソース不要</td><td class="src">40</td></tr>
+<tr><td class="no">L-27</td><td class="item">Activator の課金</td><td class="val">ルールが稼働している時間にのみ発生</td><td class="note">容量にバインドされる</td><td class="src">40</td></tr>
+<tr><td class="no">L-28</td><td class="item">Activator の具体的上限値</td><td class="val"><span class="unconfirmed">未確認</span></td><td class="note">オブジェクト ID 数・ルール数の上限は専用の制限ページに記載</td><td class="src">40</td></tr>
+<tr><td class="no">L-29</td><td class="item">Anomaly Detector</td><td class="val">対話型分析と継続監視。専用メーター（バックグラウンド）</td><td class="note">Eventhouse テーブルの異常検知とアラート</td><td class="src">5, 13</td></tr>
+<tr><td class="no">L-30</td><td class="item">Digital twin builder</td><td class="val">オンデマンド／スケジュールのフロー操作で課金（プレビュー）</td><td class="note">メーターはプレビューのため変更の可能性あり。South Central US、North Europe、Israel Central、Japan West では利用不可</td><td class="src">5, 57</td></tr>
+<tr><td class="no">L-31</td><td class="item">Operations agent のメーター</td><td class="val">compute／investigation reasoning／autonomous reasoning</td><td class="note">East US、South Central US では利用不可</td><td class="src">5, 57</td></tr>
+<tr><td class="no">L-32</td><td class="item">Azure・Fabric イベント</td><td class="val">Event Operations（発行・配信・フィルター）／Event Listener（稼働時間）</td><td class="note">Real-Time Intelligence のイベント系メーター</td><td class="src">5</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="M">
+<h2>M. Power BI・Direct Lake・セマンティックモデル（38項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">M-1</td><td class="item">Direct Lake の方式</td><td class="val">Direct Lake on OneLake／Direct Lake on SQL</td><td class="note">前者はフォールバックなし、後者は DirectQuery フォールバックあり</td><td class="src">41</td></tr>
+<tr><td class="no">M-2</td><td class="item">Direct Lake の更新</td><td class="val">フレーミング（メタデータのみ、数秒）</td><td class="note">Import のようなデータコピーは行わない</td><td class="src">41</td></tr>
+<tr><td class="no">M-3</td><td class="item">ライセンス要件</td><td class="val">Fabric 容量（F SKU）必須</td><td class="note">Import / DirectQuery は Free ライセンスでも可</td><td class="src">41</td></tr>
+<tr><td class="no">M-4</td><td class="item">F2〜F8 のガードレール</td><td class="val">Parquet 1,000／行グループ 1,000／3 億行／モデル 10 GB／メモリ 3 GB</td><td class="note">-</td><td class="src">41, 42</td></tr>
+<tr><td class="no">M-5</td><td class="item">F16 のガードレール</td><td class="val">3 億行／モデル 20 GB／メモリ 5 GB</td><td class="note">-</td><td class="src">41, 42</td></tr>
+<tr><td class="no">M-6</td><td class="item">F32 のガードレール</td><td class="val">3 億行／モデル 40 GB／メモリ 10 GB</td><td class="note">-</td><td class="src">41, 42</td></tr>
+<tr><td class="no">M-7</td><td class="item">F64 のガードレール</td><td class="val">Parquet 5,000／行グループ 5,000／15 億行／モデル無制限／メモリ 25 GB</td><td class="note">FT1・P1 も同じ</td><td class="src">41, 42</td></tr>
+<tr><td class="no">M-8</td><td class="item">F128 のガードレール</td><td class="val">30 億行／メモリ 50 GB</td><td class="note">-</td><td class="src">41, 42</td></tr>
+<tr><td class="no">M-9</td><td class="item">F256 のガードレール</td><td class="val">60 億行／メモリ 100 GB</td><td class="note">-</td><td class="src">41, 42</td></tr>
+<tr><td class="no">M-10</td><td class="item">F512 のガードレール</td><td class="val">Parquet 10,000／行グループ 10,000／120 億行／メモリ 200 GB</td><td class="note">-</td><td class="src">41, 42</td></tr>
+<tr><td class="no">M-11</td><td class="item">F1024 以上のガードレール</td><td class="val">240 億行／メモリ 400 GB</td><td class="note">F1024／F2048／F4096／F8192 で共通</td><td class="src">41, 42</td></tr>
+<tr><td class="no">M-12</td><td class="item">ガードレール評価の単位</td><td class="val">モデルサイズはモデル単位、それ以外はクエリ単位</td><td class="note">-</td><td class="src">41</td></tr>
+<tr><td class="no">M-13</td><td class="item">ガードレール超過時（on OneLake）</td><td class="val">更新が失敗し、クエリ不可</td><td class="note">Delta テーブルの最適化が必要</td><td class="src">41</td></tr>
+<tr><td class="no">M-14</td><td class="item">ガードレール超過時（on SQL）</td><td class="val">DirectQuery にフォールバック（有効時）</td><td class="note">更新は警告付きで成功、クエリは低速化</td><td class="src">41</td></tr>
+<tr><td class="no">M-15</td><td class="item">文字列値の長さ上限</td><td class="val">32,764 Unicode 文字</td><td class="note">-</td><td class="src">41</td></tr>
+<tr><td class="no">M-16</td><td class="item">非対応のデータ型</td><td class="val">複雑な Delta 列型、Binary、GUID セマンティック型、非数値の浮動小数点（NaN 等）</td><td class="note">文字列等へ変換が必要</td><td class="src">41</td></tr>
+<tr><td class="no">M-17</td><td class="item">リージョンの制約</td><td class="val">データソースと異なるリージョンのワークスペースでは作成不可</td><td class="note">回避策：同一リージョンに Lakehouse を作りショートカット</td><td class="src">41</td></tr>
+<tr><td class="no">M-18</td><td class="item">My Workspace での作成</td><td class="val">非対応</td><td class="note">-</td><td class="src">41</td></tr>
+<tr><td class="no">M-19</td><td class="item">ゲートウェイ経由の更新</td><td class="val">非対応（オンプレミス・VNet とも）</td><td class="note">クラウド接続のみ</td><td class="src">41</td></tr>
+<tr><td class="no">M-20</td><td class="item">埋め込みの要件</td><td class="val">V2 埋め込みトークン。SPN 利用時は固定 ID のクラウド接続</td><td class="note">-</td><td class="src">41</td></tr>
+<tr><td class="no">M-21</td><td class="item">XMLA ツールの要件</td><td class="val"><code>compatibilityLevel</code> 1604 以上</td><td class="note">-</td><td class="src">41</td></tr>
+<tr><td class="no">M-22</td><td class="item">Direct Lake on SQL の接続式</td><td class="val">SQL 分析エンドポイントを GUID で参照する必要がある</td><td class="note">フレンドリ名では Edit tables・更新が失敗する</td><td class="src">41</td></tr>
+<tr><td class="no">M-23</td><td class="item">複合モデル</td><td class="val">on OneLake は Import と併用可、on SQL は不可</td><td class="note">on SQL でも Desktop で上位に複合モデルを作ることは可能</td><td class="src">41</td></tr>
+<tr><td class="no">M-24</td><td class="item">計算列・計算テーブル</td><td class="val">on OneLake は計算テーブル（プレビュー）・計算列（ユーザーコンテキストのみ、プレビュー）、on SQL は非対応</td><td class="note">計算グループ・What-if・フィールドパラメーターは例外的に可</td><td class="src">41</td></tr>
+<tr><td class="no">M-25</td><td class="item">SQL の RLS</td><td class="val">on OneLake では適用されない（クエリは成功）／on SQL は DirectQuery にフォールバック</td><td class="note">OneLake のファイルアクセス権に依存するため</td><td class="src">41, 50</td></tr>
+<tr><td class="no">M-26</td><td class="item">セマンティックモデル最大メモリ</td><td class="val">F2〜F8=3GB／F16=5／F32=10／F64=25／F128=50／F256=100／F512=200／F1024 以上=400</td><td class="note">更新・クエリ用のメモリ確保が必要なため実効値はこれより小さい</td><td class="src">42</td></tr>
+<tr><td class="no">M-27</td><td class="item">同時 DirectQuery 接続数</td><td class="val">F2〜F4=5／F8〜F32=10／F64=50／F128=75／F256=100／F512 以上=200</td><td class="note">モデルあたり</td><td class="src">42</td></tr>
+<tr><td class="no">M-28</td><td class="item">DirectQuery 並列度</td><td class="val">F2〜F32=1／F64=4〜8／F128=6〜12／F256=8〜16／F512=10〜20／F1024 以上=12〜24</td><td class="note"><code>Model.MaxParallelismPerQuery</code> で変更可能</td><td class="src">42</td></tr>
+<tr><td class="no">M-29</td><td class="item">ライブ接続（秒あたり）</td><td class="val">F2=2／F8=3.75／F16=7.5／F32=15／F64=30／F128=60／F256=120／F512=240／F1024=480／F2048 以上=960</td><td class="note">-</td><td class="src">42</td></tr>
+<tr><td class="no">M-30</td><td class="item">クエリあたり最大メモリ</td><td class="val">F2〜F8=1GB／F16=2／F32=5／F64〜F256=10／F512=20／F1024 以上=40</td><td class="note">-</td><td class="src">42</td></tr>
+<tr><td class="no">M-31</td><td class="item">モデル更新の並列度</td><td class="val">F2=1／F4=2／F8=5／F16=10／F32=20／F64=40／F128=80／F256=160／F512=320／F1024=640／F2048 以上=1,280</td><td class="note">-</td><td class="src">42</td></tr>
+<tr><td class="no">M-32</td><td class="item">Dataflow Gen1 並列タスク</td><td class="val">F2/F4=2／F8=4／F16=8／F32=16／F64=32／F128 以上=64</td><td class="note">-</td><td class="src">42</td></tr>
+<tr><td class="no">M-33</td><td class="item">Dataflow Gen2 並列タスク</td><td class="val">F2〜F32=96／F64〜F256=384／F512 以上=1,536</td><td class="note">-</td><td class="src">42</td></tr>
+<tr><td class="no">M-34</td><td class="item">ビジュアルのレンダリング制限</td><td class="val">225 秒</td><td class="note">超過するとタイムアウトし表示されない</td><td class="src">42</td></tr>
+<tr><td class="no">M-35</td><td class="item">クライアントライブラリ最小版</td><td class="val">MSOLAP 15.1.65.22／AMO 19.12.7.0／ADOMD 19.12.7.0</td><td class="note">XMLA エンドポイント利用時</td><td class="src">42</td></tr>
+<tr><td class="no">M-36</td><td class="item">非互換のセマンティックモデル</td><td class="val">CSV 由来、管理監視ワークスペース・使用状況メトリクス、互換性レベル 1103、プッシュデータセット、コンテンツパック等</td><td class="note">-</td><td class="src">42</td></tr>
+<tr><td class="no">M-37</td><td class="item">Power BI の操作分類</td><td class="val">対話型：対話型クエリ、Dataflow DirectQuery、Web モデリング読み書き、XMLA 読み取り、AI／バックグラウンド：更新、XMLA 書き込み、メール購読、エクスポート</td><td class="note">-</td><td class="src">5</td></tr>
+<tr><td class="no">M-38</td><td class="item">Direct Lake のデータソース対応</td><td class="val">Snowflake は on SQL のみ、Cosmos DB in Fabric・KQL DB は on OneLake のみ、Warehouse スナップショット・GraphQL は双方非対応</td><td class="note">-</td><td class="src">41</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="N">
+<h2>N. AI・Copilot・Data agent（28項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">N-1</td><td class="item">Copilot の有効化</td><td class="val">有料 Fabric 容量（F2 以上）のテナントで既定有効</td><td class="note">管理者がテナント設定・容量設定・対象ユーザーを構成</td><td class="src">43</td></tr>
+<tr><td class="no">N-2</td><td class="item">Copilot と試用容量</td><td class="val">利用不可（Azure OpenAI が試用 SKU で提供されない）</td><td class="note">-</td><td class="src">12, 43</td></tr>
+<tr><td class="no">N-3</td><td class="item">ソブリンクラウド</td><td class="val">未対応（GPU の提供状況による）</td><td class="note">-</td><td class="src">43</td></tr>
+<tr><td class="no">N-4</td><td class="item">Azure OpenAI の配置</td><td class="val">米国（East US、East US2、South Central US、West US）と EU データ境界</td><td class="note">Azure ポータルの標準 Azure OpenAI とは配置が異なる</td><td class="src">43</td></tr>
+<tr><td class="no">N-5</td><td class="item">日本の容量からの利用</td><td class="val">米国で処理。<strong>クロスジオ処理の有効化が必要</strong></td><td class="note">テナント設定「Data sent to Azure OpenAI can be processed outside your capacity's geographic region...」</td><td class="src">43</td></tr>
+<tr><td class="no">N-6</td><td class="item">処理対象のデータ</td><td class="val">ユーザープロンプト、メタプロンプト、データ構造（スキーマ）、会話履歴</td><td class="note">テーブルの中身は明示的に指示しない限り送信されない</td><td class="src">43</td></tr>
+<tr><td class="no">N-7</td><td class="item">会話履歴の保持</td><td class="val">手動削除しない場合 28 日</td><td class="note">Copilot in Notebooks と Data agent。Azure セキュリティ境界内・同一リージョンに保存</td><td class="src">43</td></tr>
+<tr><td class="no">N-8</td><td class="item">Copilot の課金リージョン</td><td class="val">請求リージョンの単価で課金</td><td class="note">消費リージョンが異なっても請求リージョンの価格</td><td class="src">44</td></tr>
+<tr><td class="no">N-9</td><td class="item">Copilot と Private Link</td><td class="val">非対応（閉域環境では利用不可）</td><td class="note">-</td><td class="src">51</td></tr>
+<tr><td class="no">N-10</td><td class="item">Data agent の SKU 要件</td><td class="val">有料 F2 以上、または Fabric 有効化済み P1 以上</td><td class="note">-</td><td class="src">45</td></tr>
+<tr><td class="no">N-11</td><td class="item">Data agent のデータソース数</td><td class="val">最大 5（組み合わせ自由）</td><td class="note">Lakehouse／Warehouse／セマンティックモデル／KQL DB／ミラー DB／オントロジー／Microsoft Graph</td><td class="src">45</td></tr>
+<tr><td class="no">N-12</td><td class="item">例クエリの上限</td><td class="val">1 データソースあたり 100 件</td><td class="note">セマンティックモデルは質問／クエリのペア追加に非対応</td><td class="src">45</td></tr>
+<tr><td class="no">N-13</td><td class="item">応答の上限</td><td class="val">25 行 × 25 列</td><td class="note">会話履歴が後続の応答に影響するため、範囲変更時は新規チャット推奨</td><td class="src">45</td></tr>
+<tr><td class="no">N-14</td><td class="item">生成クエリの種別</td><td class="val">NL2SQL／NL2DAX／NL2KQL／Microsoft Graph クエリ</td><td class="note">いずれも読み取り専用</td><td class="src">45</td></tr>
+<tr><td class="no">N-15</td><td class="item">書き込み操作</td><td class="val">生成しない（CREATE/UPDATE/DELETE 不可）</td><td class="note">異常検知ジョブやノートブック等の起動も行わない</td><td class="src">45</td></tr>
+<tr><td class="no">N-16</td><td class="item">非構造化データ</td><td class="val">非対応（.pdf／.docx／.txt）</td><td class="note">Lakehouse の単体ファイルも不可（テーブル化が必要）</td><td class="src">45</td></tr>
+<tr><td class="no">N-17</td><td class="item">対応言語</td><td class="val">英語のみ</td><td class="note">質問・指示・例クエリは英語推奨</td><td class="src">45</td></tr>
+<tr><td class="no">N-18</td><td class="item">LLM の選択</td><td class="val">変更不可</td><td class="note">-</td><td class="src">45</td></tr>
+<tr><td class="no">N-19</td><td class="item">リージョン制約</td><td class="val">データソースとエージェントの容量リージョンが異なると実行不可</td><td class="note">例：North Europe の Lakehouse と France Central のエージェント</td><td class="src">45</td></tr>
+<tr><td class="no">N-20</td><td class="item">セマンティックモデルの権限</td><td class="val">Read 権限で参照可（Build 権限は不要）</td><td class="note">RLS／CLS は適用される</td><td class="src">45</td></tr>
+<tr><td class="no">N-21</td><td class="item">Purview ポリシーの影響</td><td class="val">DLP ポリシー（DW で GA）、アクセス制限ポリシー（プレビュー：KQL DB／SQL DB／DW）</td><td class="note">応答が切り詰め・ブロックされる場合がある</td><td class="src">45</td></tr>
+<tr><td class="no">N-22</td><td class="item">意図の優先順位</td><td class="val">組織 &gt; ロール &gt; 開発者 &gt; ユーザー</td><td class="note">上位が下位を常に上書きする</td><td class="src">45</td></tr>
+<tr><td class="no">N-23</td><td class="item">Data agent の ALM</td><td class="val">診断、Git 統合、デプロイパイプラインに対応</td><td class="note">-</td><td class="src">45, 54, 55</td></tr>
+<tr><td class="no">N-24</td><td class="item">Data agent と Private Link</td><td class="val">Kusto・セマンティックモデル・ミラーデータソースは非対応</td><td class="note">SQL ソースのクロスリージョン Private Link アクセスも非対応</td><td class="src">51</td></tr>
+<tr><td class="no">N-25</td><td class="item">外部連携</td><td class="val">Microsoft 365 Copilot、Copilot Studio、Azure AI Foundry、Teams 等から呼び出し可能</td><td class="note">Purview のガバナンスポリシーは引き続き適用される</td><td class="src">45</td></tr>
+<tr><td class="no">N-26</td><td class="item">AI functions</td><td class="val">Azure OpenAI ベース。対話型・バックグラウンドの両方</td><td class="note">「Copilot and AI」メーター</td><td class="src">5</td></tr>
+<tr><td class="no">N-27</td><td class="item">AI services</td><td class="val">ノートブックから Text Analytics と Azure AI Translator を利用（バックグラウンド）</td><td class="note">-</td><td class="src">5</td></tr>
+<tr><td class="no">N-28</td><td class="item">ML モデルエンドポイント</td><td class="val">コンテナー基盤を Fabric が管理し、リアルタイム推論を提供（バックグラウンド）</td><td class="note">専用メーター</td><td class="src">5</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="O">
+<h2>O. ワークスペース・アイテム・ドメイン（24項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">O-1</td><td class="item">ワークスペースのアイテム数上限</td><td class="val">1,000（Fabric ＋ Power BI アイテム）</td><td class="note">-</td><td class="src">14</td></tr>
+<tr><td class="no">O-2</td><td class="item">1 ユーザー／SPN が所属できるワークスペース数</td><td class="val">1,000</td><td class="note">-</td><td class="src">14</td></tr>
+<tr><td class="no">O-3</td><td class="item">ワークスペースロール</td><td class="val">Admin／Member／Contributor／Viewer</td><td class="note">Viewer は既定で OneLake データを読めない（OneLake セキュリティロールで付与）</td><td class="src">14, 19</td></tr>
+<tr><td class="no">O-4</td><td class="item">OneLake セキュリティ編集権限</td><td class="val">Admin と Member のみ</td><td class="note">Contributor は不可</td><td class="src">19</td></tr>
+<tr><td class="no">O-5</td><td class="item">ごみ箱の保持期間</td><td class="val">3〜90 日（テナント管理者が設定）</td><td class="note">Item Recovery テナント設定は既定オン。期間満了で自動完全削除</td><td class="src">14</td></tr>
+<tr><td class="no">O-6</td><td class="item">ごみ箱の操作権限</td><td class="val">復元は Contributor／Member／Admin、完全削除は Admin のみ</td><td class="note">-</td><td class="src">14</td></tr>
+<tr><td class="no">O-7</td><td class="item">ワークスペースの種類</td><td class="val">Power BI Pro／PPU／Power BI Embedded（A）／Fabric（F）／Fabric Trial／Power BI Premium（P）</td><td class="note">旧「ライセンスモード」。名称変更のみで機能は同一</td><td class="src">1, 14</td></tr>
+<tr><td class="no">O-8</td><td class="item">XMLA エンドポイントと名前</td><td class="val">一部の特殊文字は非対応（URL エンコードで回避）</td><td class="note">例：<code>/</code> は <code>%2F</code></td><td class="src">14</td></tr>
+<tr><td class="no">O-9</td><td class="item">ワークスペース ID の削除</td><td class="val">ワークスペース削除で復旧不能に失われる</td><td class="note">信頼されたワークスペースアクセス等が動作しなくなる可能性</td><td class="src">14</td></tr>
+<tr><td class="no">O-10</td><td class="item">デプロイパイプライン割当中の削除</td><td class="val">失敗する（先にパイプラインから解除が必要）</td><td class="note">-</td><td class="src">14</td></tr>
+<tr><td class="no">O-11</td><td class="item">Log Analytics 連携</td><td class="val">アクティビティログは約 5 分で反映</td><td class="note">ワークスペース監視とは排他</td><td class="src">14, 56</td></tr>
+<tr><td class="no">O-12</td><td class="item">ブランチワークスペース</td><td class="val">Git 統合の branch out でソースワークスペースとリンク</td><td class="note">分離環境での開発と安全な反映</td><td class="src">14, 54</td></tr>
+<tr><td class="no">O-13</td><td class="item">ドメインの作成権限</td><td class="val">Fabric 管理者以上</td><td class="note">-</td><td class="src">52</td></tr>
+<tr><td class="no">O-14</td><td class="item">ドメイン管理者の制限</td><td class="val">削除・名称変更・他の管理者の追加削除は不可</td><td class="note">説明の更新、共同作成者定義、ワークスペース関連付け、委任設定は可</td><td class="src">52</td></tr>
+<tr><td class="no">O-15</td><td class="item">ドメイン共同作成者の条件</td><td class="val">対象ワークスペースの Admin ロールが必要</td><td class="note">管理ポータルの Domains タブにはアクセスできない</td><td class="src">52</td></tr>
+<tr><td class="no">O-16</td><td class="item">サブドメイン</td><td class="val">独自の管理者を持たない（親ドメインの管理者が管理）</td><td class="note">現時点では一般設定のみ</td><td class="src">52</td></tr>
+<tr><td class="no">O-17</td><td class="item">ドメイン数・階層の上限</td><td class="val"><span class="unconfirmed">未確認</span></td><td class="note">ドキュメントに数値の記載なし</td><td class="src">52</td></tr>
+<tr><td class="no">O-18</td><td class="item">ワークスペース割当の方法</td><td class="val">名前指定／ワークスペース管理者指定／容量指定</td><td class="note">いずれも My workspace を除外し、既存ワークスペースにのみ作用</td><td class="src">52</td></tr>
+<tr><td class="no">O-19</td><td class="item">既定ドメイン</td><td class="val">指定ユーザー／グループの未割当ワークスペースと新規作成分を自動割当</td><td class="note">既存の割当は上書きしない</td><td class="src">52</td></tr>
+<tr><td class="no">O-20</td><td class="item">割当の上書き</td><td class="val">テナント設定「Allow tenant and domain admins to override workspace assignments（プレビュー）」が必要</td><td class="note">-</td><td class="src">52</td></tr>
+<tr><td class="no">O-21</td><td class="item">委任できる設定</td><td class="val">ドメインレベルの既定秘密度ラベル、認定（Certification）設定</td><td class="note">-</td><td class="src">52</td></tr>
+<tr><td class="no">O-22</td><td class="item">ドメインの可視性</td><td class="val">テナント内の全ユーザーが全ドメインを参照できる</td><td class="note">アイテムの可視性・アクセス性には影響しない</td><td class="src">52</td></tr>
+<tr><td class="no">O-23</td><td class="item">ドメイン操作の監査</td><td class="val">作成・編集・削除が監査ログに記録される</td><td class="note">REST Admin API でも管理可能</td><td class="src">52</td></tr>
+<tr><td class="no">O-24</td><td class="item">ワークスペースフォルダーの監査</td><td class="val">CreateFolder／DeleteFolder／UpdateFolder／UpdateFolderAccess</td><td class="note">-</td><td class="src">14</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="P">
+<h2>P. セキュリティ・ネットワーク（32項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">P-1</td><td class="item">認証</td><td class="val">Microsoft Entra ID（全リクエスト）</td><td class="note">-</td><td class="src">50</td></tr>
+<tr><td class="no">P-2</td><td class="item">サービスプリンシパルの利用</td><td class="val">テナント管理者が SPN をテナント全体または特定グループに対し有効化</td><td class="note">管理ポータルの開発者設定</td><td class="src">19</td></tr>
+<tr><td class="no">P-3</td><td class="item">保存時の暗号化</td><td class="val">Microsoft 管理キー（既定）、FIPS 140-2 準拠</td><td class="note">ワークスペース CMK で追加の保護層（F SKU のみ）</td><td class="src">19</td></tr>
+<tr><td class="no">P-4</td><td class="item">転送時の暗号化（受信）</td><td class="val">最低 TLS 1.2、可能なら TLS 1.3</td><td class="note">-</td><td class="src">19</td></tr>
+<tr><td class="no">P-5</td><td class="item">転送時の暗号化（送信）</td><td class="val">相手が非対応の場合、<strong>TLS 1.0 を含む旧プロトコルにフォールバックし得る</strong></td><td class="note">顧客所有インフラへのアウトバウンド</td><td class="src">19</td></tr>
+<tr><td class="no">P-6</td><td class="item">Private Link 有効時の容量数上限</td><td class="val">450／テナント</td><td class="note">-</td><td class="src">51</td></tr>
+<tr><td class="no">P-7</td><td class="item">新規容量の Private Link 反映</td><td class="val">最大 24 時間</td><td class="note">プライベート DNS ゾーンへの反映待ち</td><td class="src">51</td></tr>
+<tr><td class="no">P-8</td><td class="item">Private Link とテナント移行</td><td class="val">ブロックされる</td><td class="note">-</td><td class="src">51</td></tr>
+<tr><td class="no">P-9</td><td class="item">プライベートエンドポイントとテナント</td><td class="val">1 エンドポイント＝1 テナント</td><td class="note">同一ネットワークから複数テナントへは接続できない</td><td class="src">51</td></tr>
+<tr><td class="no">P-10</td><td class="item">Private Link と試用容量</td><td class="val">非対応</td><td class="note">-</td><td class="src">51</td></tr>
+<tr><td class="no">P-11</td><td class="item">Private Link とオンプレミスゲートウェイ</td><td class="val">非対応（登録に失敗）</td><td class="note">VNet データゲートウェイは利用可能。ゲートウェイ構成時は Private Link を無効化する必要がある</td><td class="src">51</td></tr>
+<tr><td class="no">P-12</td><td class="item">Private Link と容量メトリクスアプリ</td><td class="val">非対応</td><td class="note">-</td><td class="src">51</td></tr>
+<tr><td class="no">P-13</td><td class="item">Private Link と OneLake カタログ</td><td class="val">Govern タブが利用不可</td><td class="note">-</td><td class="src">51</td></tr>
+<tr><td class="no">P-14</td><td class="item">Private Link と Spark</td><td class="val">スタータープール無効化、オンデマンド起動（2〜5 分）</td><td class="note">マネージド VNet 割当後はリージョン間のワークスペース移行不可</td><td class="src">22, 51</td></tr>
+<tr><td class="no">P-15</td><td class="item">Private Link と Power BI エクスポート</td><td class="val">PDF／PowerPoint エクスポート非対応、Publish to Web 非対応</td><td class="note">メール購読はパブリックアクセス遮断時に非対応</td><td class="src">51</td></tr>
+<tr><td class="no">P-16</td><td class="item">Private Link と使用状況メトリクス</td><td class="val">部分データのみ（Report Open イベントのみ）</td><td class="note">両テナント設定有効時は更新が失敗しデータが表示されない</td><td class="src">51</td></tr>
+<tr><td class="no">P-17</td><td class="item">Private Link とクロステナント</td><td class="val">非対応（ショートカット・データ共有とも）</td><td class="note">OneLake データ共有は Private Link 経路の外で接続する</td><td class="src">51</td></tr>
+<tr><td class="no">P-18</td><td class="item">Private Link と Purview Information Protection</td><td class="val">非対応</td><td class="note">Desktop の Sensitivity ボタンがグレーアウト、暗号化 .pbix の復号が失敗。サービスタグ構成で緩和</td><td class="src">51</td></tr>
+<tr><td class="no">P-19</td><td class="item">Private Link 下で必要な URL（認証）</td><td class="val">login.microsoftonline.com、aadcdn.msauth.net、msauth.net、msftauth.net、graph.microsoft.com、login.live.com</td><td class="note">クライアントブラウザーから到達可能にする</td><td class="src">51</td></tr>
+<tr><td class="no">P-20</td><td class="item">Private Link 下で必要な URL（DE/DS）</td><td class="val">res.cdn.office.net、aznbcdn.notebooks.azure.net、pypi.org/*、condaPackages のローカル静的エンドポイント、cdn.jsdelivr.net/npm/monaco-editor*</td><td class="note">-</td><td class="src">51</td></tr>
+<tr><td class="no">P-21</td><td class="item">信頼されたワークスペースアクセス</td><td class="val">ワークスペース ID ＋ 購入済み F SKU</td><td class="note">ファイアウォール有効な ADLS Gen2 へのアクセス</td><td class="src">50</td></tr>
+<tr><td class="no">P-22</td><td class="item">ワークスペース ID の作成条件</td><td class="val">My workspace 以外なら SKU を問わず作成可能</td><td class="note">-</td><td class="src">50</td></tr>
+<tr><td class="no">P-23</td><td class="item">マネージド VNet</td><td class="val">ワークスペースごとに Fabric が作成・管理</td><td class="note">Spark の分離、マネージドプライベートエンドポイントと Private Link をサポート</td><td class="src">50</td></tr>
+<tr><td class="no">P-24</td><td class="item">VNet データゲートウェイの課金</td><td class="val">4 CU（稼働時間）</td><td class="note">Fabric アイテムの課金に加算</td><td class="src">36</td></tr>
+<tr><td class="no">P-25</td><td class="item">サービスタグ</td><td class="val">Azure VNet 内のデータソースからゲートウェイなしで取り込み</td><td class="note">Azure SQL VM、SQL MI、REST API 等</td><td class="src">50</td></tr>
+<tr><td class="no">P-26</td><td class="item">IP 許可リスト</td><td class="val">サービスタグの JSON／REST API／PowerShell／Azure CLI で IP を取得</td><td class="note">Azure 外のデータソース向け</td><td class="src">50</td></tr>
+<tr><td class="no">P-27</td><td class="item">RLS／CLS／OLS</td><td class="val">Viewer のアクセスを制限する手段として提供</td><td class="note">Direct Lake は SQL の RLS がある場合、テーブル単位で DirectQuery にフォールバック</td><td class="src">50</td></tr>
+<tr><td class="no">P-28</td><td class="item">DirectQuery フォールバック回避</td><td class="val">直接共有または Power BI アプリでの配布＋固定 ID</td><td class="note">SSO から固定 ID への切り替えが必要</td><td class="src">50</td></tr>
+<tr><td class="no">P-29</td><td class="item">マルチジオ</td><td class="val">クエリ実行層・キャッシュ・アイテムデータは作成された地理に留まる</td><td class="note">一部のメタデータと処理はホームジオに保存される</td><td class="src">50</td></tr>
+<tr><td class="no">P-30</td><td class="item">Lockbox</td><td class="val">Microsoft エンジニアのデータアクセスを制御</td><td class="note">-</td><td class="src">50</td></tr>
+<tr><td class="no">P-31</td><td class="item">監査ログ</td><td class="val">統合監査ログ／Fabric アクティビティログ</td><td class="note">Operation list に検索可能なアクティビティが定義されている</td><td class="src">50</td></tr>
+<tr><td class="no">P-32</td><td class="item">条件付きアクセスの例</td><td class="val">IP 制限、MFA、国・地域やデバイス種別による制限</td><td class="note">Entra ID 条件付きアクセス</td><td class="src">50</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="Q">
+<h2>Q. CI/CD・API・監視（28項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">Q-1</td><td class="item">Git プロバイダー</td><td class="val">Azure DevOps／GitHub／GitHub Enterprise（いずれもクラウドのみ）</td><td class="note">オンプレミス版は非対応</td><td class="src">54</td></tr>
+<tr><td class="no">Q-2</td><td class="item">Git 連携の単位</td><td class="val">ワークスペース単位（サブフォルダー構造も保持）</td><td class="note">-</td><td class="src">54</td></tr>
+<tr><td class="no">Q-3</td><td class="item">非対応アイテムの扱い</td><td class="val">無視される（同期も削除もされない）</td><td class="note">ソース管理パネルには表示されるがコミット・更新不可</td><td class="src">54</td></tr>
+<tr><td class="no">Q-4</td><td class="item">デプロイパイプラインのステージ数</td><td class="val">2〜10（既定 3）</td><td class="note">追加・削除・名称変更が可能</td><td class="src">55</td></tr>
+<tr><td class="no">Q-5</td><td class="item">アイテムのペアリング</td><td class="val">ワークスペース割当時、またはクリーンデプロイ時に成立</td><td class="note">未ペアのアイテムは名前・種類・フォルダーが同じでも複製される</td><td class="src">55</td></tr>
+<tr><td class="no">Q-6</td><td class="item">ペア後の名称変更</td><td class="val">ペアは維持される（名前が異なってもよい）</td><td class="note">-</td><td class="src">55</td></tr>
+<tr><td class="no">Q-7</td><td class="item">フォルダー階層ビューの選択</td><td class="val">同一階層のアイテムのみ選択可能</td><td class="note">フラットリストビューなら階層を越えて選択可能</td><td class="src">55</td></tr>
+<tr><td class="no">Q-8</td><td class="item">セマンティックモデルのサポート終了</td><td class="val"><strong>2026 年 2 月 12 日</strong>以降、拡張メタデータ未変換のモデルは非対応</td><td class="note">デプロイパイプライン</td><td class="src">55</td></tr>
+<tr><td class="no">Q-9</td><td class="item">デプロイの自動化</td><td class="val">デプロイパイプライン REST API</td><td class="note">Azure DevOps との連携も可能</td><td class="src">55</td></tr>
+<tr><td class="no">Q-10</td><td class="item">Variable Library</td><td class="val">Git 統合・デプロイパイプラインの双方に対応</td><td class="note">User data functions からも参照可能</td><td class="src">48, 54, 55</td></tr>
+<tr><td class="no">Q-11</td><td class="item">REST API 統一クォータ（Platform）</td><td class="val">200 コール／分</td><td class="note">ID（ユーザー／SPN）単位</td><td class="src">49</td></tr>
+<tr><td class="no">Q-12</td><td class="item">REST API 統一クォータ（Job Scheduler）</td><td class="val">200 コール／分</td><td class="note">Platform とは独立</td><td class="src">49</td></tr>
+<tr><td class="no">Q-13</td><td class="item">REST API 統一クォータ（長時間実行操作）</td><td class="val">200 コール／分</td><td class="note">-</td><td class="src">49</td></tr>
+<tr><td class="no">Q-14</td><td class="item">クォータのウィンドウ</td><td class="val">60 秒固定。ウィンドウ終了時に一括補充</td><td class="note">ウィンドウ内での漸次回復はない</td><td class="src">49</td></tr>
+<tr><td class="no">Q-15</td><td class="item">API 固有の制限</td><td class="val">統一クォータに加えて個別制限が併用される</td><td class="note">API リファレンスに数値があればそれが優先。厳しい方が有効</td><td class="src">49</td></tr>
+<tr><td class="no">Q-16</td><td class="item">429 の種別</td><td class="val">RequestBlocked（レート超過）／CapacityLimitExceeded（容量超過）</td><td class="note">前者は Retry-After に従い再試行、後者は時間を置いて再試行</td><td class="src">49</td></tr>
+<tr><td class="no">Q-17</td><td class="item">GraphQL の対応ソース</td><td class="val">Fabric DW、SQL database in Fabric、Lakehouse（SQL 分析エンドポイント）、ミラー DB、Azure SQL Database</td><td class="note">-</td><td class="src">47</td></tr>
+<tr><td class="no">Q-18</td><td class="item">GraphQL の主キー要件</td><td class="val">公開する全オブジェクトに主キーが必要</td><td class="note">キーのないビュー等はスキーマ生成が失敗する</td><td class="src">47</td></tr>
+<tr><td class="no">Q-19</td><td class="item">GraphQL の数値制限</td><td class="val"><span class="unconfirmed">未確認</span></td><td class="note">返却行数・深度・タイムアウト等は専用の制限ページに記載</td><td class="src">47</td></tr>
+<tr><td class="no">Q-20</td><td class="item">User data functions のランタイム</td><td class="val">Python 3.11.9、PyPI の公開ライブラリ</td><td class="note">-</td><td class="src">48</td></tr>
+<tr><td class="no">Q-21</td><td class="item">User data functions のテストセッション</td><td class="val">最低 15 分</td><td class="note">Develop モードのテスト実行で課金</td><td class="src">5</td></tr>
+<tr><td class="no">Q-22</td><td class="item">User data functions の接続先</td><td class="val">SQL database（読み書き）、Warehouse（読み書き）、Lakehouse ファイル（読み書き）／SQL 分析エンドポイント（読み取り）、ミラー DB（読み取り）、Variable library、Cosmos DB in Fabric</td><td class="note">汎用接続でアイテム所有者 ID による Azure リソース接続も可能</td><td class="src">48</td></tr>
+<tr><td class="no">Q-23</td><td class="item">ワークスペース監視の実体</td><td class="val">読み取り専用の Eventhouse データベース</td><td class="note">KQL または SQL でクエリ可能</td><td class="src">56</td></tr>
+<tr><td class="no">Q-24</td><td class="item">ワークスペース監視の保持期間</td><td class="val">30 日</td><td class="note">フィルター構成は不可</td><td class="src">56</td></tr>
+<tr><td class="no">Q-25</td><td class="item">ワークスペース監視の排他制約</td><td class="val">Log Analytics と併用不可</td><td class="note">切替時は構成削除後に数時間待つ。削除後の再作成は約 15 分待つ</td><td class="src">56</td></tr>
+<tr><td class="no">Q-26</td><td class="item">ワークスペース監視とスロットリング</td><td class="val">監視 Eventstream／Eventhouse の操作は容量状態の影響を受けない</td><td class="note">監視 DB 上の Power BI レポートや Activator アラートは影響を受ける</td><td class="src">56</td></tr>
+<tr><td class="no">Q-27</td><td class="item">容量メトリクスアプリの評価期間</td><td class="val">30 秒</td><td class="note">Compute／Timepoint／Storage ページ、System events</td><td class="src">2, 3</td></tr>
+<tr><td class="no">Q-28</td><td class="item">容量アラート</td><td class="val">Real-Time hub の Capacity Overview Events でメールアラートを設定</td><td class="note">容量操作イベント（プレビュー）で操作単位の CU 消費も取得可能</td><td class="src">3, 37</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="R">
+<h2>R. リージョン・日付・ライフサイクル（22項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">R-1</td><td class="item">Japan East</td><td class="val">Power BI ／全 Fabric ワークロードとも対応</td><td class="note">利用できない機能の記載なし</td><td class="src">57</td></tr>
+<tr><td class="no">R-2</td><td class="item">Japan West</td><td class="val">Power BI ／全 Fabric ワークロードとも対応</td><td class="note">Digital twin builder（プレビュー）と Fabric App（プレビュー）は利用不可</td><td class="src">57</td></tr>
+<tr><td class="no">R-3</td><td class="item">Power BI 専用リージョン</td><td class="val">Chile Central、Austria East、Belgium Central、Denmark East、France South、Germany North、Norway West、Qatar Central、UAE Central、South Africa West、Korea South、India West</td><td class="note">Fabric の全ワークロードは利用できない</td><td class="src">57</td></tr>
+<tr><td class="no">R-4</td><td class="item">ホームリージョン</td><td class="val">テナントに紐づく。機能提供の可否を左右する</td><td class="note">未提供機能は提供リージョンに容量を作成（マルチジオ）</td><td class="src">57</td></tr>
+<tr><td class="no">R-5</td><td class="item">テナントのリージョン移動</td><td class="val">利用者自身では不可（サポートへの依頼が必要）</td><td class="note">-</td><td class="src">12</td></tr>
+<tr><td class="no">R-6</td><td class="item">ワークスペースのリージョン変更</td><td class="val">既存の Fabric アイテムをすべて削除する必要がある</td><td class="note">試用容量作成時のリージョン選択は慎重に</td><td class="src">12</td></tr>
+<tr><td class="no">R-7</td><td class="item">試用容量のリージョン</td><td class="val">既定はホームリージョン。開始時に選択可能</td><td class="note">類似の別リージョン（Central US→East US 等）になる場合がある</td><td class="src">12</td></tr>
+<tr><td class="no">R-8</td><td class="item">既定セマンティックモデルの自動作成終了</td><td class="val">2025 年 9 月 5 日</td><td class="note">既存分は 2025 年 11 月 30 日までに独立モデルへ分離</td><td class="src">21</td></tr>
+<tr><td class="no">R-9</td><td class="item">ミラーリング既定保持の変更</td><td class="val">2025 年 6 月中旬以降の新規作成分は 1 日</td><td class="note">それ以前は 7 日</td><td class="src">33</td></tr>
+<tr><td class="no">R-10</td><td class="item">AI Functions／AI Services の表示分離</td><td class="val">2026 年 3 月 17 日</td><td class="note">レポート上の変更のみでレートは不変</td><td class="src">5</td></tr>
+<tr><td class="no">R-11</td><td class="item">Dataflow Gen2 操作名の変更</td><td class="val">2025 年 10 月に「Dataflow Gen2 Refresh」→「Dataflow Gen2 Run Queries」</td><td class="note">-</td><td class="src">5</td></tr>
+<tr><td class="no">R-12</td><td class="item">OneLake 操作名の統合</td><td class="val">2026 年 5 月に「via Proxy／via Redirect」を統合</td><td class="note">ストレージ階層を含む単一の操作名へ。レートは不変</td><td class="src">17</td></tr>
+<tr><td class="no">R-13</td><td class="item">Spark 起因 OneLake 操作の計上是正</td><td class="val">2026 年 10 月 1 日</td><td class="note">CU 消費が増加する可能性あり</td><td class="src">17</td></tr>
+<tr><td class="no">R-14</td><td class="item">デプロイパイプラインのモデルサポート終了</td><td class="val">2026 年 2 月 12 日</td><td class="note">拡張メタデータ未変換のセマンティックモデル</td><td class="src">55</td></tr>
+<tr><td class="no">R-15</td><td class="item">Fabric Runtime 2.0 の GA</td><td class="val">2026 年 8 月</td><td class="note">Spark 4.1、Delta 4.2、Python 3.13、Java 21、Scala 2.13</td><td class="src">59</td></tr>
+<tr><td class="no">R-16</td><td class="item">Google BigQuery ミラーリングの GA</td><td class="val">2026 年 8 月</td><td class="note">本番ワークロード完全サポート</td><td class="src">33, 59</td></tr>
+<tr><td class="no">R-17</td><td class="item">ODBC → ADBC の移行</td><td class="val">ADBC ドライバーが既定になる前の検証期間を提供（2026 年 9 月）</td><td class="note">ODBC は段階的に置き換えられる</td><td class="src">59</td></tr>
+<tr><td class="no">R-18</td><td class="item">Azure Synapse Analytics の提供終了日</td><td class="val"><span class="unconfirmed">未確認</span></td><td class="note">移行ガイドに日付の記載なし</td><td class="src">58</td></tr>
+<tr><td class="no">R-19</td><td class="item">P SKU の扱い</td><td class="val">廃止方向（F SKU への移行が推奨）</td><td class="note">具体的な終了日は本調査の参照範囲では未確認</td><td class="src">1</td></tr>
+<tr><td class="no">R-20</td><td class="item">Fabric IQ の提供状態</td><td class="val">プレビュー</td><td class="note">Ontology も プレビュー。Private Link 下では Plan が非対応</td><td class="src">46, 51</td></tr>
+<tr><td class="no">R-21</td><td class="item">容量オーバーエージの提供状態</td><td class="val">プレビュー</td><td class="note">F SKU のみ</td><td class="src">6</td></tr>
+<tr><td class="no">R-22</td><td class="item">消費レートの変更条件</td><td class="val">Microsoft がいつでも変更可能（リリースノート／Fabric ブログで通知）</td><td class="note">実質的に CU が増える変更時は、支払い方法のキャンセルオプションを行使可能</td><td class="src">5, 17, 35, 36, 39, 44</td></tr>
+</tbody>
+</table>
+</section>
+
+</main>
+<script>
+function flt(){
+  var q=document.getElementById('q').value.trim().toLowerCase();
+  var rows=document.querySelectorAll('tbody tr');
+  var shown=0;
+  rows.forEach(function(r){
+    var t=r.innerText.toLowerCase();
+    var hit=(q===''||t.indexOf(q)>=0);
+    r.style.display=hit?'':'none';
+    if(hit)shown++;
+  });
+  document.querySelectorAll('section').forEach(function(s){
+    var vis=s.querySelectorAll('tbody tr:not([style*="none"])').length;
+    s.style.display=(q!==''&&vis===0)?'none':'';
+  });
+  document.getElementById('cnt').textContent=(q===''?('全 '+rows.length+' 項目'):(shown+' / '+rows.length+' 項目'));
+}
+window.addEventListener('DOMContentLoaded',function(){flt();});
+</script>
+<footer>Microsoft Fabric パラメータシート — 2026-09-19 作成 ／ 出典番号は別冊「出典一覧表」を参照</footer>
+</body>
+</html>

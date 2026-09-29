@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microsoft Fabric 仕様調査 成果物一式</title>
+<style>
+:root{--ink:#1b1f23;--sub:#5a6672;--line:#d8dee4;--bg:#f6f8fa;--accent:#0b5cab;--accent2:#117a5b;--warn:#8a5a00;}
+*{box-sizing:border-box;}
+body{margin:0;padding:0;font-family:"Segoe UI","Yu Gothic UI","Meiryo",sans-serif;color:var(--ink);background:var(--bg);line-height:1.8;}
+header{background:linear-gradient(135deg,#0b3d6b,#0b5cab);color:#fff;padding:40px 24px;}
+header h1{margin:0 0 8px;font-size:26px;}
+header p{margin:0;opacity:.9;font-size:14px;}
+main{max-width:1080px;margin:0 auto;padding:28px 24px 80px;}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:22px 24px;margin-bottom:18px;}
+.card h2{margin:0 0 6px;font-size:19px;color:var(--accent);}
+.card .meta{color:var(--sub);font-size:13px;margin-bottom:10px;}
+.card ul{margin:8px 0 0 18px;padding:0;font-size:14px;}
+a.btn{display:inline-block;margin-top:14px;background:var(--accent);color:#fff;text-decoration:none;padding:9px 18px;border-radius:5px;font-size:14px;}
+a.btn:hover{background:#0a4d90;}
+.note{background:#fff8e6;border-left:4px solid var(--warn);padding:14px 18px;border-radius:0 6px 6px 0;font-size:13.5px;margin-top:22px;}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:10px;}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+th{background:#eef3f8;}
+footer{color:var(--sub);font-size:12.5px;text-align:center;padding:20px;}
+</style>
+</head>
+<body>
+<header>
+<h1>Microsoft Fabric 仕様調査 成果物一式</h1>
+<p>技術仕様書 / パラメータシート / 出典一覧表（別冊）　作成日：2026年9月19日</p>
+</header>
+<main>
+
+<div class="card">
+<h2>第1部　技術仕様書</h2>
+<div class="meta">全25章 ／ Microsoft Fabric のアーキテクチャ・各ワークロード・運用仕様を網羅</div>
+<p>SaaS 基盤としての Fabric の構造（テナント／容量／ワークスペース）、OneLake、Data Engineering、Data Warehouse、Databases、Mirroring、Data Factory、Real-Time Intelligence、Power BI / Direct Lake、AI（Copilot・Data agent）、Fabric IQ、セキュリティ、ネットワーク、ガバナンス、CI/CD、監視、リージョン・移行までを、公式ドキュメントの記載値に基づいて体系化した本編です。</p>
+<a class="btn" href="01_technical_spec.html">技術仕様書を開く</a>
+</div>
+
+<div class="card">
+<h2>第2部　パラメータシート</h2>
+<div class="meta">18区分 ／ 570行 ／ 設計・見積り時に参照する数値・既定値・上限値の一覧</div>
+<p>SKU 別の CU／Spark VCore／メモリ、スロットリング閾値、ワークロード別 CU 消費レート、各アイテムの上限値・既定値・保持期間を、区分ごとに表形式で整理しています。公式ドキュメントに値の記載がない項目は「未確認」と明示しています。</p>
+<a class="btn" href="02_parameter_sheet.html">パラメータシートを開く</a>
+</div>
+
+<div class="card">
+<h2>第3部　出典一覧表（別冊）</h2>
+<div class="meta">60件 ／ 全件 2026年9月19日に本文取得済み</div>
+<p>本成果物の根拠とした Microsoft Learn 等の一次情報を、参照章と確認内容とともに一覧化しています。すべて調査時点で実際に本文を取得して内容を確認したページです。</p>
+<a class="btn" href="03_sources.html">出典一覧表を開く</a>
+</div>
+
+<div class="card">
+<h2>本成果物の前提</h2>
+<table>
+<tr><th style="width:26%">項目</th><th>内容</th></tr>
+<tr><td>調査基準日</td><td>2026年9月19日（Microsoft Learn の当日時点の記載内容）</td></tr>
+<tr><td>対象</td><td>Microsoft Fabric（F SKU / P SKU、商用クラウド）。ソブリンクラウド・各国クラウド固有仕様は対象外</td></tr>
+<tr><td>値の扱い</td><td>公式ドキュメントに数値の記載があるものだけを「確定値」として記載。記載のないものは「未確認」と明示し、推測値は記載していない</td></tr>
+<tr><td>変動性</td><td>CU 消費レートは Microsoft が随時変更可能（リリースノート／Fabric ブログで通知）と公式に明記されている。プレビュー機能の仕様も変更され得る</td></tr>
+<tr><td>価格</td><td>価格は地域・通貨・時点で変動し、公式価格ページが動的表示のため金額は記載していない。価格体系（従量課金／予約／約41%削減等）のみ記載</td></tr>
+</table>
+<div class="note"><strong>注意：</strong>Fabric は更新頻度が高い製品です。本書の「プレビュー」表記の機能、および日付を伴う項目（提供終了・既定変更など）は、実装前に必ず最新の公式ドキュメントで再確認してください。</div>
+</div>
+
+</main>
+<footer>Microsoft Fabric 仕様調査 成果物一式 — 2026-09-19 作成</footer>
+</body>
+</html>
